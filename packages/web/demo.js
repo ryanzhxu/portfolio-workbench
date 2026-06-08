@@ -568,7 +568,6 @@ applyTheme();
 detailPanel.bind();
 markDemoRows();
 updateDemoMetrics();
-startTradeTape();
 
 language.addEventListener("change", () => {
   state.language = language.value;
@@ -685,19 +684,29 @@ function buildDemoRowMarkup(stock) {
 
 function ensureRowControls(row) {
   const firstCell = row.children[0];
-  if (!firstCell || firstCell.querySelector(".row-remove")) return;
   const symbol = row.dataset.symbol || "";
+  if (!firstCell) return;
+  const attachHandler = (button) => {
+    if (!button || button.dataset.bound === "1") return;
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      removeDemoStock(symbol);
+    });
+    button.dataset.bound = "1";
+  };
+  const existingButton = firstCell.querySelector(".row-remove");
+  if (existingButton) {
+    attachHandler(existingButton);
+    return;
+  }
   const removeButton = document.createElement("button");
   removeButton.type = "button";
   removeButton.className = "row-remove";
   removeButton.textContent = "−";
   removeButton.setAttribute("aria-label", `Remove ${symbol}`);
   removeButton.dataset.removeSymbol = symbol;
-  removeButton.addEventListener("click", (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    removeDemoStock(symbol);
-  });
+  attachHandler(removeButton);
   firstCell.insertBefore(removeButton, firstCell.querySelector(".description")?.nextSibling || null);
 }
 
