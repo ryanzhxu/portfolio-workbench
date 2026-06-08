@@ -607,7 +607,8 @@ const portfolioState = {
   cash: parseMoney(metricEls.cashBalance?.textContent) || 0,
   income: parseMoney(metricEls.income?.textContent) || 0,
   openingTotalValue: null,
-  dailySwing: 0,
+  dailySwingPct: null,
+  dailySwingDirection: null,
 };
 const detailPanel = createDetailPanelController({
   t,
@@ -892,19 +893,21 @@ function updateDemoMetrics() {
   const positionsValue = rows.reduce((sum, row) => sum + (parseMoney(row.children[4]?.textContent) || 0), 0);
   const totalValue = positionsValue + (Number.isFinite(portfolioState.cash) ? portfolioState.cash : 0);
   if (!Number.isFinite(portfolioState.openingTotalValue)) {
-    portfolioState.openingTotalValue = totalValue;
+    const swingSeed = hashSeed("demo-daily-swing");
+    portfolioState.dailySwingPct = 0.03 + (swingSeed % 6) / 100;
+    portfolioState.dailySwingDirection = hashSeed("demo-daily-direction") % 2 === 0 ? 1 : -1;
+    portfolioState.openingTotalValue = totalValue * (1 - portfolioState.dailySwingDirection * portfolioState.dailySwingPct);
   }
-  const rawDailyGain = totalValue - portfolioState.openingTotalValue;
-  const dailyCap = Math.max(250, totalValue * 0.01);
-  const dailyGain = clamp(rawDailyGain, -dailyCap, dailyCap);
-  portfolioState.dailySwing = dailyGain;
+  const dailyGain = totalValue - portfolioState.openingTotalValue;
+  const dailyCap = Math.max(totalValue * 0.03, totalValue * 0.08);
+  const boundedDailyGain = clamp(dailyGain, -dailyCap, dailyCap);
 
   if (metricEls.positionValue) metricEls.positionValue.textContent = formatMoney(positionsValue);
   if (metricEls.cashBalance) metricEls.cashBalance.textContent = formatMoney(portfolioState.cash);
   if (metricEls.totalValue) metricEls.totalValue.textContent = formatMoney(totalValue);
   if (metricEls.dailyGain) {
-    metricEls.dailyGain.textContent = dailyGain >= 0 ? `+${formatMoney(dailyGain)}` : formatMoney(dailyGain);
-    metricEls.dailyGain.className = dailyGain > 0 ? "gain" : dailyGain < 0 ? "loss" : "";
+    metricEls.dailyGain.textContent = boundedDailyGain >= 0 ? `+${formatMoney(boundedDailyGain)}` : formatMoney(boundedDailyGain);
+    metricEls.dailyGain.className = boundedDailyGain > 0 ? "gain" : boundedDailyGain < 0 ? "loss" : "";
   }
   if (metricEls.income) {
     metricEls.income.textContent = formatMoney(portfolioState.income);
