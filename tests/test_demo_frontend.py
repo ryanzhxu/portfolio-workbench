@@ -68,7 +68,7 @@ vm.runInNewContext(code, sandbox, { filename: scriptPath });
     assert report["translatedLanguage"] == "zh-Hans"
     assert report["translatedTitle"] == "投资组合工作台"
     assert report["translatedAria"] == "新增股票"
-    assert "AAPL" in report["suggestionsMarkup"]
+    assert "AAPL" in report["suggestionsMarkup"] or "AAPL" in report["hintsMarkup"]
     assert "AAB" in report["suggestionsMarkup"]
     assert report["rowsAfterAdd"] == report["initialRows"] + 1
     assert "Apple Inc." in report["addedName"]

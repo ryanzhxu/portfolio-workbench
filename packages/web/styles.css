@@ -275,6 +275,42 @@ h2 {
   width: 100%;
 }
 
+.symbol-hints {
+  display: none;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.symbol-hints.show {
+  display: block;
+}
+
+.symbol-hint {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+.symbol-hint:last-child {
+  border-bottom: 0;
+}
+
+.symbol-hint:hover,
+.symbol-hint:focus-visible {
+  background: rgba(15, 118, 110, 0.08);
+  color: var(--ink);
+}
+
 .demo-add-actions {
   display: flex;
   align-items: center;

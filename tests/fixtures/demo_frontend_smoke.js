@@ -395,6 +395,7 @@ const symbolInput = register("demo-stock-symbol", "input", { value: "" });
 const qtyInput = register("demo-stock-qty", "input", { value: "" });
 const avgInput = register("demo-stock-avg", "input", { value: "" });
 const suggestions = register("demo-symbol-suggestions", "datalist");
+const symbolHints = register("demo-symbol-hints", "div");
 const toast = register("toast", "div");
 const totalValue = register("demo-total-value", "strong", { textContent: "$128,420.55" });
 const positionValue = register("demo-position-value", "strong", { textContent: "$116,880.10" });
@@ -436,6 +437,7 @@ const document = {
       "#demo-stock-avg": avgInput,
       "#positions": positionsBody,
       "#demo-symbol-suggestions": suggestions,
+      "#demo-symbol-hints": symbolHints,
       "#toast": toast,
       "#demo-total-value": totalValue,
       "#demo-position-value": positionValue,
@@ -610,6 +612,7 @@ async function run() {
   await context.refreshSymbolSuggestions("AA");
   await flushMicrotasks();
   const suggestionsMarkup = suggestions.innerHTML;
+  const hintsMarkup = context.document.querySelector("#demo-symbol-hints")?.innerHTML || "";
 
   symbolInput.value = "AAPL";
   qtyInput.value = "2";
@@ -651,6 +654,7 @@ async function run() {
     translatedTitle,
     translatedAria,
     suggestionsMarkup,
+    hintsMarkup,
     initialIntervalCount,
     initialLive,
     updatedLive,

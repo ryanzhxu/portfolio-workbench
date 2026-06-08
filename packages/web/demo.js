@@ -517,6 +517,28 @@ const demoDetailOverrides = {
   "T 4.75 2055": { current_price: 94.5, position: { quantity: 10000, avg_cost: 98.06, unrealized_pnl: -356.3 } },
 };
 
+const localSymbolDirectory = [
+  { symbol: "AAPL", name: "Apple Inc." },
+  { symbol: "MSFT", name: "Microsoft Corp" },
+  { symbol: "NVDA", name: "NVIDIA Corp" },
+  { symbol: "AMZN", name: "Amazon.com Inc" },
+  { symbol: "GOOGL", name: "Alphabet Inc." },
+  { symbol: "META", name: "Meta Platforms Inc." },
+  { symbol: "TSLA", name: "Tesla Inc." },
+  { symbol: "AMD", name: "Advanced Micro Devices Inc." },
+  { symbol: "ORCL", name: "Oracle Corporation" },
+  { symbol: "CSCO", name: "Cisco Systems Inc." },
+  { symbol: "KO", name: "The Coca-Cola Company" },
+  { symbol: "JPM", name: "JPMorgan Chase & Co." },
+  { symbol: "XEI", name: "iShares S&P/TSX High Dividend ETF" },
+  { symbol: "XOM", name: "Exxon Mobil Corporation" },
+  { symbol: "V", name: "Visa Inc." },
+  { symbol: "UNH", name: "UnitedHealth Group Incorporated" },
+  { symbol: "BRK.B", name: "Berkshire Hathaway Inc." },
+  { symbol: "NFLX", name: "Netflix, Inc." },
+  { symbol: "T", name: "AT&T Inc." },
+];
+
 const language = document.querySelector("#demo-language");
 const theme = document.querySelector("#demo-theme");
 const addToggle = document.querySelector("#demo-add-toggle");
@@ -526,6 +548,7 @@ const addQtyInput = document.querySelector("#demo-stock-qty");
 const addAvgInput = document.querySelector("#demo-stock-avg");
 const positionsBody = document.querySelector("#positions");
 const symbolSuggestions = document.querySelector("#demo-symbol-suggestions");
+const symbolHints = document.querySelector("#demo-symbol-hints");
 const toast = document.querySelector("#toast");
 const metricEls = {
   totalValue: document.querySelector("#demo-total-value"),
@@ -585,6 +608,10 @@ addSymbolInput?.addEventListener("input", (event) => {
   queueSymbolSuggestions(event.target?.value || "");
 });
 
+addSymbolInput?.addEventListener("blur", () => {
+  window.setTimeout(() => hideSymbolSuggestions(), 120);
+});
+
 addToggle?.addEventListener("click", toggleAddForm);
 addForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -594,17 +621,18 @@ addForm?.addEventListener("submit", async (event) => {
   if (!symbol || !Number.isFinite(quantity) || !Number.isFinite(avgCost)) {
     return;
   }
-  const match = await fetchSymbolMatch(symbol);
-  if (!match) {
-    showToast(t("stockInvalidTicker"), { error: true });
-    return;
-  }
   const currentPrice = await fetchLatestPrice(symbol);
   if (!Number.isFinite(currentPrice) || currentPrice <= 0) {
     showToast(t("stockFetchFailed"), { error: true });
     return;
   }
-  const name = normalizeText(match.name) || symbol;
+  const match = (await fetchSymbolMatch(symbol)) || findLocalSymbolMatch(symbol);
+  if (match?.name) {
+    symbolNameCache.set(symbol, match.name);
+  } else if (!symbolNameCache.has(symbol) && Number.isFinite(currentPrice) && currentPrice > 0) {
+    symbolNameCache.set(symbol, symbol);
+  }
+  const name = normalizeText(match?.name || symbolNameCache.get(symbol) || symbol) || symbol;
   const stock = {
     symbol,
     name,
@@ -899,11 +927,13 @@ function updateDemoMetrics() {
 }
 
 function queueSymbolSuggestions(query) {
-  if (!symbolSuggestions) return;
+  if (!symbolSuggestions || !symbolHints) return;
   window.clearTimeout(symbolSearchState.timer);
   const trimmed = normalizeText(query);
-  if (trimmed.length < 2) {
+  if (trimmed.length < 1) {
     symbolSuggestions.innerHTML = "";
+    symbolHints.innerHTML = "";
+    symbolHints.classList.remove("show");
     return;
   }
   symbolSearchState.timer = window.setTimeout(() => {
@@ -912,16 +942,41 @@ function queueSymbolSuggestions(query) {
 }
 
 async function refreshSymbolSuggestions(query) {
-  if (!symbolSuggestions) return;
+  if (!symbolSuggestions || !symbolHints) return;
   const requestId = ++symbolSearchState.requestId;
   const matches = await searchSymbolMatches(query);
   if (requestId !== symbolSearchState.requestId) return;
-  symbolSuggestions.innerHTML = matches
+  const merged = mergeSymbolMatches(query, [...matches, ...searchLocalSymbolMatches(query)]);
+  const limited = merged.slice(0, 6);
+  symbolSuggestions.innerHTML = limited
+    .map((match) => `<option value="${escapeHtml(match.symbol)}" label="${escapeHtml(match.name || match.symbol)}"></option>`)
+    .join("");
+  if (!limited.length) {
+    symbolHints.innerHTML = `<div class="symbol-hint" aria-disabled="true">${escapeHtml(t("stockInvalidTicker"))}</div>`;
+    symbolHints.classList.add("show");
+    return;
+  }
+  symbolHints.innerHTML = limited
     .map(
       (match) =>
-        `<option value="${escapeHtml(match.symbol)}" label="${escapeHtml(match.name || match.symbol)}"></option>`,
+        `<button type="button" class="symbol-hint" data-symbol="${escapeHtml(match.symbol)}" data-name="${escapeHtml(match.name || match.symbol)}">${escapeHtml(match.symbol)} · ${escapeHtml(match.name || match.symbol)}</button>`,
     )
     .join("");
+  symbolHints.classList.add("show");
+  symbolHints.querySelectorAll(".symbol-hint[data-symbol]").forEach((button) => {
+    if (button.dataset.bound === "1") return;
+    button.addEventListener("click", () => {
+      if (addSymbolInput) addSymbolInput.value = button.dataset.symbol || "";
+      hideSymbolSuggestions();
+      addSymbolInput?.focus();
+    });
+    button.dataset.bound = "1";
+  });
+}
+
+function hideSymbolSuggestions() {
+  if (!symbolHints) return;
+  symbolHints.classList.remove("show");
 }
 
 async function searchSymbolMatches(query) {
@@ -944,7 +999,8 @@ async function fetchSymbolMatch(symbol) {
     return { symbol: normalized, name: symbolNameCache.get(normalized) };
   }
   const matches = await searchSymbolMatches(normalized);
-  const exact = matches.find((match) => String(match?.symbol || "").toUpperCase() === normalized);
+  const merged = mergeSymbolMatches(normalized, [...matches, ...searchLocalSymbolMatches(normalized)]);
+  const exact = merged.find((match) => String(match?.symbol || "").toUpperCase() === normalized);
   if (!exact) return null;
   const name = normalizeText(exact.name) || normalized;
   symbolNameCache.set(normalized, name);
@@ -976,6 +1032,49 @@ async function fetchLatestPrice(symbol) {
     showToast(t("stockFetchFailed"), { error: true });
     return null;
   }
+}
+
+function searchLocalSymbolMatches(query) {
+  const normalized = normalizeText(query).toUpperCase();
+  if (!normalized) return [];
+  return localSymbolDirectory.filter((item) =>
+    item.symbol.toUpperCase().startsWith(normalized) || item.name.toUpperCase().includes(normalized),
+  );
+}
+
+function findLocalSymbolMatch(symbol) {
+  const normalized = normalizeText(symbol).toUpperCase();
+  if (!normalized) return null;
+  return localSymbolDirectory.find((item) => item.symbol.toUpperCase() === normalized) || null;
+}
+
+function mergeSymbolMatches(query, matches) {
+  const normalized = normalizeText(query).toUpperCase();
+  const seen = new Set();
+  return matches
+    .map((match) => ({
+      symbol: String(match?.symbol || "").toUpperCase(),
+      name: normalizeText(match?.name) || String(match?.symbol || "").toUpperCase(),
+    }))
+    .filter((match) => match.symbol)
+    .sort((left, right) => {
+      const leftScore = symbolMatchScore(left, normalized);
+      const rightScore = symbolMatchScore(right, normalized);
+      if (leftScore !== rightScore) return leftScore - rightScore;
+      return left.symbol.localeCompare(right.symbol);
+    })
+    .filter((match) => {
+      if (seen.has(match.symbol)) return false;
+      seen.add(match.symbol);
+      return true;
+    });
+}
+
+function symbolMatchScore(match, query) {
+  if (match.symbol === query) return 0;
+  if (match.symbol.startsWith(query)) return 1;
+  if (match.name.toUpperCase().includes(query)) return 2;
+  return 3;
 }
 
 function showToast(message, options = {}) {
