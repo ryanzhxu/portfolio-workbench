@@ -70,8 +70,41 @@
           <div class="panel positions-panel">
             <div class="panel-heading">
               <h2 data-i18n="positions">Positions</h2>
-              <span data-i18n="mockData">Mock data</span>
+              <div class="panel-heading-actions">
+                <span data-i18n="mockData">Mock data</span>
+                <button id="demo-add-toggle" class="icon-button" type="button" aria-expanded="false" aria-controls="demo-add-form" data-i18n-aria="addStock">
+                  +
+                </button>
+              </div>
             </div>
+            <form id="demo-add-form" class="demo-add-form" hidden>
+              <div class="demo-add-grid">
+                <label class="demo-field">
+                  <span data-i18n="stockSymbol">Symbol</span>
+                  <input id="demo-stock-symbol" name="symbol" type="text" maxlength="16" placeholder="META" />
+                </label>
+                <label class="demo-field">
+                  <span data-i18n="stockName">Name</span>
+                  <input id="demo-stock-name" name="name" type="text" placeholder="Meta Platforms Inc" />
+                </label>
+                <label class="demo-field">
+                  <span data-i18n="stockQty">Qty</span>
+                  <input id="demo-stock-qty" name="quantity" type="number" min="0.01" step="0.01" placeholder="12" />
+                </label>
+                <label class="demo-field">
+                  <span data-i18n="stockAvg">Avg cost</span>
+                  <input id="demo-stock-avg" name="avg_cost" type="number" min="0.01" step="0.01" placeholder="480.00" />
+                </label>
+                <label class="demo-field demo-field-wide">
+                  <span data-i18n="stockPrice">Live price</span>
+                  <input id="demo-stock-price" name="price" type="number" min="0.01" step="0.01" placeholder="492.50" />
+                </label>
+              </div>
+              <div class="demo-add-actions">
+                <p class="fineprint" data-i18n="addStockHint">Add a mock holding that will join the moving demo tape.</p>
+                <button type="submit" data-i18n="addStock">Add stock</button>
+              </div>
+            </form>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -196,6 +229,76 @@
                     <td>$151.83 <span class="gain">1.4%</span></td>
                     <td>$6,224.03</td>
                     <td class="gain">$768.93</td>
+                  </tr>
+                  <tr data-symbol="META">
+                    <td>
+                      <span class="symbol">META</span>
+                      <span class="description" data-company="META">Meta Platforms Inc</span>
+                    </td>
+                    <td>5.1%</td>
+                    <td>
+                      14
+                      <span class="subvalue">@ $474.20</span>
+                    </td>
+                    <td>$503.88 <span class="gain">0.3%</span></td>
+                    <td>$7,054.32</td>
+                    <td class="gain">$415.52</td>
+                  </tr>
+                  <tr data-symbol="NFLX">
+                    <td>
+                      <span class="symbol">NFLX</span>
+                      <span class="description" data-company="NFLX">Netflix Inc</span>
+                    </td>
+                    <td>4.3%</td>
+                    <td>
+                      9
+                      <span class="subvalue">@ $612.30</span>
+                    </td>
+                    <td>$635.12 <span class="gain">0.5%</span></td>
+                    <td>$5,716.08</td>
+                    <td class="gain">$205.38</td>
+                  </tr>
+                  <tr data-symbol="V">
+                    <td>
+                      <span class="symbol">V</span>
+                      <span class="description" data-company="V">Visa Inc</span>
+                    </td>
+                    <td>4.9%</td>
+                    <td>
+                      18
+                      <span class="subvalue">@ $271.44</span>
+                    </td>
+                    <td>$279.05 <span class="gain">0.2%</span></td>
+                    <td>$5,022.90</td>
+                    <td class="gain">$136.98</td>
+                  </tr>
+                  <tr data-symbol="JPM">
+                    <td>
+                      <span class="symbol">JPM</span>
+                      <span class="description" data-company="JPM">JPMorgan Chase &amp; Co</span>
+                    </td>
+                    <td>4.7%</td>
+                    <td>
+                      24
+                      <span class="subvalue">@ $206.40</span>
+                    </td>
+                    <td>$214.22 <span class="gain">0.1%</span></td>
+                    <td>$5,141.28</td>
+                    <td class="gain">$187.68</td>
+                  </tr>
+                  <tr data-symbol="UNH">
+                    <td>
+                      <span class="symbol">UNH</span>
+                      <span class="description" data-company="UNH">UnitedHealth Group Inc</span>
+                    </td>
+                    <td>4.1%</td>
+                    <td>
+                      11
+                      <span class="subvalue">@ $523.50</span>
+                    </td>
+                    <td>$487.20 <span class="loss">-0.4%</span></td>
+                    <td>$5,359.20</td>
+                    <td class="loss">-$399.30</td>
                   </tr>
                   <tr data-symbol="BRK B">
                     <td>
@@ -374,8 +477,8 @@
         </div>
       </div>
     </aside>
-    <script src="./detail-panel.js?v=7"></script>
-    <script src="./demo.js?v=7"></script>
-    <script src="./pwa.js?v=7"></script>
+    <script src="./detail-panel.js?v=8"></script>
+    <script src="./demo.js?v=8"></script>
+    <script src="./pwa.js?v=8"></script>
   </body>
 </html>

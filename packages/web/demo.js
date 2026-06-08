@@ -53,6 +53,13 @@ const translations = {
     detailVoteBreakdown: "Vote breakdown",
     detailDirection: "Direction",
     detailConfidence: "Confidence",
+    addStock: "Add stock",
+    stockSymbol: "Symbol",
+    stockName: "Name",
+    stockQty: "Qty",
+    stockAvg: "Avg cost",
+    stockPrice: "Live price",
+    addStockHint: "Add a mock holding that will join the moving demo tape.",
   },
   "zh-Hans": {
     eyebrow: "演示模板",
@@ -105,6 +112,13 @@ const translations = {
     detailVoteBreakdown: "投票结果",
     detailDirection: "方向",
     detailConfidence: "置信度",
+    addStock: "新增股票",
+    stockSymbol: "代码",
+    stockName: "名称",
+    stockQty: "数量",
+    stockAvg: "均价",
+    stockPrice: "现价",
+    addStockHint: "添加一只会进入演示动态行情的模拟持仓。",
   },
   "zh-Hant": {
     eyebrow: "示範模板",
@@ -157,6 +171,13 @@ const translations = {
     detailVoteBreakdown: "投票結果",
     detailDirection: "方向",
     detailConfidence: "信心",
+    addStock: "新增股票",
+    stockSymbol: "代號",
+    stockName: "名稱",
+    stockQty: "數量",
+    stockAvg: "均價",
+    stockPrice: "現價",
+    addStockHint: "新增一筆會進入演示動態行情的模擬持倉。",
   },
 };
 
@@ -170,6 +191,11 @@ const companyNames = {
     GOOGL: "谷歌",
     TSLA: "特斯拉",
     AMD: "超威半导体",
+    META: "元平台公司",
+    NFLX: "奈飞",
+    V: "Visa",
+    JPM: "摩根大通",
+    UNH: "联合健康集团",
     "BRK B": "伯克希尔哈撒韦 B 类",
     "T 4.75 2055": "美国国债 4.75% 2055",
   },
@@ -182,6 +208,11 @@ const companyNames = {
     GOOGL: "谷歌",
     TSLA: "特斯拉",
     AMD: "超威半導體",
+    META: "Meta Platforms",
+    NFLX: "Netflix",
+    V: "Visa",
+    JPM: "摩根大通",
+    UNH: "聯合健康集團",
     "BRK B": "波克夏海瑟威 B 類",
     "T 4.75 2055": "美國國債 4.75% 2055",
   },
@@ -196,6 +227,11 @@ const defaults = {
   GOOGL: "Alphabet Inc",
   TSLA: "Tesla Inc",
   AMD: "Advanced Micro Devices Inc",
+  META: "Meta Platforms Inc",
+  NFLX: "Netflix Inc",
+  V: "Visa Inc",
+  JPM: "JPMorgan Chase & Co",
+  UNH: "UnitedHealth Group Inc",
   "BRK B": "Berkshire Hathaway Class B",
   "T 4.75 2055": "US Treasury Bond",
 };
@@ -420,10 +456,11 @@ function buildDynamicDemoDetail(symbol) {
   const stats = generateProxyStats(symbol, price, avgCost, pctMove);
   const signals = buildSignalRowsFromStats(stats, price);
   const vote = summarizeSignals(signals);
+  const name = snapshot?.name || defaults[symbol] || demoDetail.name;
   return {
     symbol,
-    name: defaults[symbol] || demoDetail.name,
-    name_zh: getDisplayName(symbol),
+    name,
+    name_zh: defaults[symbol] ? getDisplayName(symbol) : name,
     current_price: round(price, 2),
     position: {
       quantity: round(quantity, 2),
@@ -518,12 +555,25 @@ const demoDetailOverrides = {
   GOOGL: { current_price: 174.22, position: { quantity: 28, avg_cost: 152.8, unrealized_pnl: 599.76 } },
   TSLA: { current_price: 219.08, position: { quantity: 19, avg_cost: 225.14, unrealized_pnl: -115.14 } },
   AMD: { current_price: 151.83, position: { quantity: 41, avg_cost: 133.1, unrealized_pnl: 768.93 } },
+  META: { current_price: 503.88, position: { quantity: 14, avg_cost: 474.2, unrealized_pnl: 415.52 } },
+  NFLX: { current_price: 635.12, position: { quantity: 9, avg_cost: 612.3, unrealized_pnl: 205.38 } },
+  V: { current_price: 279.05, position: { quantity: 18, avg_cost: 271.44, unrealized_pnl: 136.98 } },
+  JPM: { current_price: 214.22, position: { quantity: 24, avg_cost: 206.4, unrealized_pnl: 187.68 } },
+  UNH: { current_price: 487.2, position: { quantity: 11, avg_cost: 523.5, unrealized_pnl: -399.3 } },
   "BRK B": { current_price: 479.98, position: { quantity: 22, avg_cost: 513.97, unrealized_pnl: -747.78 } },
   "T 4.75 2055": { current_price: 94.5, position: { quantity: 10000, avg_cost: 98.06, unrealized_pnl: -356.3 } },
 };
 
 const language = document.querySelector("#demo-language");
 const theme = document.querySelector("#demo-theme");
+const addToggle = document.querySelector("#demo-add-toggle");
+const addForm = document.querySelector("#demo-add-form");
+const addSymbolInput = document.querySelector("#demo-stock-symbol");
+const addNameInput = document.querySelector("#demo-stock-name");
+const addQtyInput = document.querySelector("#demo-stock-qty");
+const addAvgInput = document.querySelector("#demo-stock-avg");
+const addPriceInput = document.querySelector("#demo-stock-price");
+const positionsBody = document.querySelector("#positions");
 const state = {
   language: localStorage.getItem("demoLanguage") || "en",
   theme: localStorage.getItem("demoTheme") || "system",
@@ -561,6 +611,35 @@ theme.addEventListener("change", () => {
   applyTheme();
 });
 
+addToggle?.addEventListener("click", toggleAddForm);
+addForm?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const symbol = normalizeText(addSymbolInput?.value).toUpperCase();
+  const name = normalizeText(addNameInput?.value);
+  const quantity = Number(addQtyInput?.value);
+  const avgCost = Number(addAvgInput?.value);
+  const currentPrice = Number(addPriceInput?.value);
+  if (!symbol || !name || !Number.isFinite(quantity) || !Number.isFinite(avgCost) || !Number.isFinite(currentPrice)) {
+    return;
+  }
+  const stock = {
+    symbol,
+    name,
+    quantity,
+    avg_cost: avgCost,
+    current_price: currentPrice,
+    weight: "0.0%",
+  };
+  addDemoStock(stock);
+  addForm.reset();
+  if (addSymbolInput) addSymbolInput.value = "";
+  if (addNameInput) addNameInput.value = "";
+  if (addQtyInput) addQtyInput.value = "";
+  if (addAvgInput) addAvgInput.value = "";
+  if (addPriceInput) addPriceInput.value = "";
+  closeAddForm();
+});
+
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
 function applyLanguage() {
@@ -570,7 +649,13 @@ function applyLanguage() {
   });
   document.querySelectorAll("[data-company]").forEach((node) => {
     const symbol = node.dataset.company;
-    node.textContent = companyNames[state.language]?.[symbol] || defaults[symbol] || "";
+    node.textContent = companyNames[state.language]?.[symbol] || defaults[symbol] || node.textContent || "";
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((node) => {
+    const key = node.dataset.i18nAria;
+    const label = translations[state.language][key] || translations.en[key] || node.getAttribute("aria-label") || node.textContent;
+    node.setAttribute("aria-label", label);
+    node.title = label;
   });
   detailPanel.refresh();
 }
@@ -593,23 +678,106 @@ function markDemoRows() {
   });
 }
 
+function buildDemoRowMarkup(stock) {
+  const pnl = (Number(stock.current_price) - Number(stock.avg_cost)) * Number(stock.quantity);
+  const pnlClass = pnl > 0 ? "gain" : pnl < 0 ? "loss" : "";
+  const currentPct = Number(stock.avg_cost) ? ((Number(stock.current_price) - Number(stock.avg_cost)) / Number(stock.avg_cost)) * 100 : 0;
+  return `
+    <tr data-symbol="${escapeAttribute(stock.symbol)}">
+      <td>
+        <span class="symbol">${escapeHtml(stock.symbol)}</span>
+        <span class="description" data-company="${escapeAttribute(stock.symbol)}">${escapeHtml(stock.name)}</span>
+      </td>
+      <td>${escapeHtml(stock.weight)}</td>
+      <td>
+        ${escapeHtml(formatNumber(Number(stock.quantity)))}
+        <span class="subvalue">@ ${escapeHtml(formatMoney(stock.avg_cost))}</span>
+      </td>
+      <td>${escapeHtml(formatMoney(stock.current_price))} <span class="${currentPct > 0 ? "gain" : currentPct < 0 ? "loss" : ""}">${currentPct > 0 ? "+" : ""}${escapeHtml(currentPct.toFixed(1))}%</span></td>
+      <td>${escapeHtml(formatMoney(Number(stock.quantity) * Number(stock.current_price)))}</td>
+      <td class="${pnlClass}">${escapeHtml(formatMoney(pnl))}</td>
+    </tr>
+  `;
+}
+
+function getRowSnapshotData(row) {
+  const symbol = row.dataset.symbol || "";
+  const cells = row.children;
+  return {
+    symbol,
+    price: parseMoney(cells[3]?.textContent),
+    value: parseMoney(cells[4]?.textContent),
+    pnl: parseMoney(cells[5]?.textContent),
+    quantity: parseMoney(cells[2]?.childNodes?.[0]?.textContent || cells[2]?.textContent),
+    avgCost: parseMoney(cells[2]?.querySelector(".subvalue")?.textContent || ""),
+  };
+}
+
+function recalculateWeights() {
+  const rows = [...document.querySelectorAll("#positions tr[data-symbol]")];
+  const values = rows.map((row) => parseMoney(row.children[4]?.textContent) || 0);
+  const total = values.reduce((sum, value) => sum + value, 0);
+  if (!total) return;
+  rows.forEach((row, index) => {
+    const cell = row.children[1];
+    if (!cell) return;
+    const pct = (values[index] / total) * 100;
+    cell.textContent = `${pct.toFixed(1)}%`;
+  });
+}
+
+function closeAddForm() {
+  if (!addForm || !addToggle) return;
+  addForm.hidden = true;
+  addToggle.setAttribute("aria-expanded", "false");
+}
+
+function openAddForm() {
+  if (!addForm || !addToggle) return;
+  addForm.hidden = false;
+  addToggle.setAttribute("aria-expanded", "true");
+  addSymbolInput?.focus();
+}
+
+function toggleAddForm() {
+  if (!addForm) return;
+  if (addForm.hidden) {
+    openAddForm();
+  } else {
+    closeAddForm();
+  }
+}
+
+function addDemoStock(stock) {
+  if (!positionsBody) return;
+  positionsBody.insertAdjacentHTML("beforeend", buildDemoRowMarkup(stock));
+  markDemoRows();
+  recalculateWeights();
+  startTradeTape();
+}
+
 const tradeTape = [];
 let tradeTapeTimer = null;
 
 function startTradeTape() {
   tradeTape.length = 0;
   document.querySelectorAll("tbody tr[data-symbol]").forEach((row, index) => {
+    const biasSeed = hashSeed(row.dataset.symbol || String(index));
+    const bias = 0.48 + (biasSeed % 9) / 100 - 0.04;
     tradeTape.push({
       row,
       index,
-      nextAt: performance.now() + index * 130 + Math.random() * 180,
-      cadence: 550 + index * 95 + Math.random() * 450,
+      bias,
+      nextAt: performance.now() + index * 210 + Math.random() * 360,
+      cadence: 1400 + Math.random() * 1800,
+      lastTickAt: 0,
     });
   });
   if (tradeTapeTimer) {
     window.clearInterval(tradeTapeTimer);
   }
-  tradeTapeTimer = window.setInterval(pulseTradeTape, 250);
+  tradeTapeTimer = window.setInterval(pulseTradeTape, 800);
+  recalculateWeights();
   pulseTradeTape();
 }
 
@@ -618,12 +786,13 @@ function pulseTradeTape() {
   const now = performance.now();
   const due = tradeTape.filter((item) => item.nextAt <= now);
   const queue = due.length
-    ? due.sort((a, b) => a.nextAt - b.nextAt)
+    ? due.sort((a, b) => a.lastTickAt - b.lastTickAt || a.nextAt - b.nextAt)
     : [...tradeTape].sort((a, b) => a.nextAt - b.nextAt).slice(0, 1);
-  queue.slice(0, 2).forEach((item) => {
+  queue.slice(0, 1).forEach((item) => {
     simulateRowTick(item.row, item.index);
-    item.nextAt = now + item.cadence + Math.random() * 450;
-    item.cadence = 600 + Math.random() * 900;
+    item.lastTickAt = now;
+    item.nextAt = now + item.cadence + Math.random() * 900;
+    item.cadence = 1500 + Math.random() * 2200;
   });
 }
 
@@ -633,28 +802,30 @@ function simulateRowTick(row, index) {
   const pnlCell = row.children[5];
   if (!liveCell || !valueCell || !pnlCell) return;
 
-  const bias = [0.54, 0.47, 0.58, 0.44, 0.52, 0.42][index] ?? 0.5;
-  const direction = Math.random() < bias ? 1 : -1;
-  const pct = (Math.random() * 1.8 + 0.18).toFixed(2);
+  const snapshot = getRowSnapshotData(row);
+  const direction = Math.random() < ((tradeTape[index]?.bias ?? 0.5)) ? 1 : -1;
+  const volatility = Math.random() < 0.12 ? Math.random() * 0.9 + 0.25 : Math.random() * 0.45 + 0.04;
+  const pct = volatility.toFixed(2);
   const current = numberFromMoney(liveCell.textContent, 100);
   const next = Math.max(1, current * (1 + direction * Number(pct) / 100));
   const value = numberFromMoney(valueCell.textContent, 1000);
   const nextValue = value * (1 + direction * Number(pct) / 100);
-  const pnlValue = numberFromMoney(pnlCell.textContent, 0);
-  const nextPnl = pnlValue + direction * (Math.random() * 150 + 20);
+  const nextPnl = (snapshot.quantity || 0) * (next - (snapshot.avgCost || current));
 
   row.classList.remove("row-gain", "row-loss");
   void row.offsetWidth;
   row.classList.add(direction > 0 ? "row-gain" : "row-loss");
   liveCell.innerHTML = `$${formatNumber(next)} <span class="${direction > 0 ? "gain" : "loss"}">${direction > 0 ? "+" : "-"}${pct}%</span>`;
   valueCell.textContent = `$${formatNumber(nextValue)}`;
-  pnlCell.textContent = `${nextPnl > 0 ? "+" : "-"}$${formatNumber(Math.abs(nextPnl))}`;
-  pnlCell.className = nextPnl > 0 ? "gain" : "loss";
+  pnlCell.textContent = formatMoney(nextPnl);
+  pnlCell.className = nextPnl > 0 ? "gain" : nextPnl < 0 ? "loss" : "";
+
+  recalculateWeights();
 
   const daily = document.querySelector("[data-i18n='dailyGain']")?.nextElementSibling;
-  if (daily) {
-    const dailyDirection = Math.random() > 0.45 ? 1 : -1;
-    const amount = formatNumber(Math.random() * 1800 + 120);
+  if (daily && Math.random() < 0.35) {
+    const dailyDirection = Math.random() > 0.48 ? 1 : -1;
+    const amount = formatNumber(Math.random() * 240 + 20);
     daily.textContent = `${dailyDirection > 0 ? "+" : "-"}$${amount}`;
     daily.className = dailyDirection > 0 ? "gain" : "loss";
   }

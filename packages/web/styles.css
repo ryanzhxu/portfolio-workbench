@@ -139,6 +139,12 @@ h2 {
   justify-content: flex-end;
 }
 
+.panel-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .control {
   display: inline-flex;
   align-items: center;
@@ -222,6 +228,59 @@ h2 {
   gap: 12px;
   min-height: 34px;
   margin-bottom: 14px;
+}
+
+.icon-button {
+  display: inline-flex;
+  width: 40px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 999px;
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.demo-add-form {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(15, 118, 110, 0.04);
+}
+
+.demo-add-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+
+.demo-field {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.demo-field-wide {
+  grid-column: span 3;
+}
+
+.demo-field input {
+  width: 100%;
+}
+
+.demo-add-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .table-wrap {
@@ -883,6 +942,14 @@ tbody tr:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .demo-add-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .demo-field-wide {
+    grid-column: span 2;
+  }
+
   .detail-panel {
     top: auto;
     right: 0;
@@ -924,6 +991,20 @@ tbody tr:hover {
     align-items: stretch;
     flex-direction: column;
     gap: 4px;
+  }
+
+  .panel-heading,
+  .panel-heading-actions,
+  .demo-add-actions {
+    align-items: stretch;
+  }
+
+  .demo-add-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .demo-field-wide {
+    grid-column: auto;
   }
 
   h1 {
