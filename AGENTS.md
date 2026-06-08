@@ -49,7 +49,8 @@ root docs when behavior changes.
 - the live dashboard may fetch live quotes and symbol detail from the backend
 - the demo page should remain static and mock-data driven
 - the demo page should still feel alive through animated fake market activity
-- the demo page includes a `+` add-stock flow that should append a new mock holding into the moving ticker
+- the demo page includes a `+` add-stock flow that fetches the latest quote from the backend before appending a new mock holding into the moving ticker
+- the demo page should toast an error when a ticker lookup fails or the backend is unavailable
 - the demo page now has a larger default mock watchlist so the motion feels distributed rather than sparse
 - the demo page should not rely on service-worker caching; if stale assets appear, unregister and clear caches instead of layering more caching on top
 - the detail drawer is shared by live and demo modes
@@ -61,6 +62,8 @@ root docs when behavior changes.
 - the dashboard uses a shared detail drawer with a loading skeleton that should hide once detail data renders
 - the live dashboard should refresh the open detail drawer after a dashboard refresh so indicators stay current
 - the demo trade ticker should visibly move and update often enough to feel active, but remain balanced and believable rather than frenetic
+- the demo metrics should recalculate as rows move so total value and daily gain are not static text
+- row motion should be randomized across the list instead of moving in list order or one row at a time
 - when web assets change, use cache-busting query strings for hard refreshes, but do not keep a long-lived service-worker cache enabled for the demo
 - keep CSS and JS edits consistent with the existing no-build-step frontend
 - avoid flashy or overdesigned UI changes

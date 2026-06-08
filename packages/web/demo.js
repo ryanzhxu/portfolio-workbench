@@ -58,8 +58,10 @@ const translations = {
     stockName: "Name",
     stockQty: "Qty",
     stockAvg: "Avg cost",
-    stockPrice: "Live price",
     addStockHint: "Add a mock holding that will join the moving demo tape.",
+    stockFetchFailed: "Could not load a live price for this ticker.",
+    stockInvalidTicker: "Ticker not found. Please check the symbol and try again.",
+    stockAdded: "Stock added to demo portfolio.",
   },
   "zh-Hans": {
     eyebrow: "演示模板",
@@ -117,8 +119,10 @@ const translations = {
     stockName: "名称",
     stockQty: "数量",
     stockAvg: "均价",
-    stockPrice: "现价",
     addStockHint: "添加一只会进入演示动态行情的模拟持仓。",
+    stockFetchFailed: "无法获取该代码的最新价格。",
+    stockInvalidTicker: "未找到该代码，请检查后重试。",
+    stockAdded: "已将股票加入演示组合。",
   },
   "zh-Hant": {
     eyebrow: "示範模板",
@@ -176,8 +180,10 @@ const translations = {
     stockName: "名稱",
     stockQty: "數量",
     stockAvg: "均價",
-    stockPrice: "現價",
     addStockHint: "新增一筆會進入演示動態行情的模擬持倉。",
+    stockFetchFailed: "無法取得此代號的最新價格。",
+    stockInvalidTicker: "找不到此代號，請檢查後再試。",
+    stockAdded: "已將股票加入演示組合。",
   },
 };
 
@@ -189,6 +195,9 @@ const companyNames = {
     MSFT: "微软",
     AMZN: "亚马逊公司",
     GOOGL: "谷歌",
+    ORCL: "甲骨文",
+    CSCO: "思科",
+    KO: "可口可乐",
     TSLA: "特斯拉",
     AMD: "超威半导体",
     META: "元平台公司",
@@ -206,6 +215,9 @@ const companyNames = {
     MSFT: "微軟",
     AMZN: "亞馬遜公司",
     GOOGL: "谷歌",
+    ORCL: "甲骨文",
+    CSCO: "思科",
+    KO: "可口可樂",
     TSLA: "特斯拉",
     AMD: "超威半導體",
     META: "Meta Platforms",
@@ -225,6 +237,9 @@ const defaults = {
   MSFT: "Microsoft Corp",
   AMZN: "Amazon.com Inc",
   GOOGL: "Alphabet Inc",
+  ORCL: "Oracle Corp",
+  CSCO: "Cisco Systems Inc",
+  KO: "Coca-Cola Co",
   TSLA: "Tesla Inc",
   AMD: "Advanced Micro Devices Inc",
   META: "Meta Platforms Inc",
@@ -382,7 +397,7 @@ function buildSignalRowsFromStats(stats, price) {
   const tech = stats.technicals;
   const rows = [
     {
-      indicator: "RSI(14)",
+      indicator: "RSI",
       value: tech.rsi_14.toFixed(1),
       signal: signalFrom(tech.rsi_14, 40, 60),
       note: tech.rsi_14 < 40 ? "Approaching oversold" : tech.rsi_14 > 60 ? "Momentum is stretched" : "Momentum is neutral",
@@ -503,7 +518,7 @@ const demoDetail = {
     rsi_weekly: 51.2,
   },
   signals: [
-    { indicator: "RSI(14)", value: "42.1", signal: "BUY", note: "Approaching oversold" },
+    { indicator: "RSI", value: "42.1", signal: "BUY", note: "Approaching oversold" },
     {
       indicator: "MACD",
       value: "-0.14",
@@ -553,6 +568,9 @@ const demoDetailOverrides = {
   MSFT: { current_price: 419.09, position: { quantity: 31, avg_cost: 453.45, unrealized_pnl: -1065.16 } },
   AMZN: { current_price: 205.11, position: { quantity: 36, avg_cost: 176.42, unrealized_pnl: 1033.88 } },
   GOOGL: { current_price: 174.22, position: { quantity: 28, avg_cost: 152.8, unrealized_pnl: 599.76 } },
+  ORCL: { current_price: 142.88, position: { quantity: 38, avg_cost: 118.12, unrealized_pnl: 939.08 } },
+  CSCO: { current_price: 51.84, position: { quantity: 56, avg_cost: 46.2, unrealized_pnl: 316.64 } },
+  KO: { current_price: 62.44, position: { quantity: 71, avg_cost: 58.05, unrealized_pnl: 311.09 } },
   TSLA: { current_price: 219.08, position: { quantity: 19, avg_cost: 225.14, unrealized_pnl: -115.14 } },
   AMD: { current_price: 151.83, position: { quantity: 41, avg_cost: 133.1, unrealized_pnl: 768.93 } },
   META: { current_price: 503.88, position: { quantity: 14, avg_cost: 474.2, unrealized_pnl: 415.52 } },
@@ -572,11 +590,22 @@ const addSymbolInput = document.querySelector("#demo-stock-symbol");
 const addNameInput = document.querySelector("#demo-stock-name");
 const addQtyInput = document.querySelector("#demo-stock-qty");
 const addAvgInput = document.querySelector("#demo-stock-avg");
-const addPriceInput = document.querySelector("#demo-stock-price");
 const positionsBody = document.querySelector("#positions");
+const toast = document.querySelector("#toast");
+const metricEls = {
+  totalValue: document.querySelector("#demo-total-value"),
+  positionValue: document.querySelector("#demo-position-value"),
+  cashBalance: document.querySelector("#demo-cash-balance"),
+  dailyGain: document.querySelector("#demo-daily-gain"),
+  income: document.querySelector("#demo-income"),
+};
 const state = {
   language: localStorage.getItem("demoLanguage") || "en",
   theme: localStorage.getItem("demoTheme") || "system",
+};
+const portfolioState = {
+  cash: parseMoney(metricEls.cashBalance?.textContent) || 0,
+  income: parseMoney(metricEls.income?.textContent) || 0,
 };
 const detailPanel = createDetailPanelController({
   t,
@@ -598,6 +627,7 @@ applyLanguage();
 applyTheme();
 detailPanel.bind();
 markDemoRows();
+updateDemoMetrics();
 
 language.addEventListener("change", () => {
   state.language = language.value;
@@ -612,14 +642,20 @@ theme.addEventListener("change", () => {
 });
 
 addToggle?.addEventListener("click", toggleAddForm);
-addForm?.addEventListener("submit", (event) => {
+addForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
   const symbol = normalizeText(addSymbolInput?.value).toUpperCase();
-  const name = normalizeText(addNameInput?.value);
+  const name = normalizeText(addNameInput?.value) || getDisplayName(symbol) || symbol;
   const quantity = Number(addQtyInput?.value);
   const avgCost = Number(addAvgInput?.value);
-  const currentPrice = Number(addPriceInput?.value);
-  if (!symbol || !name || !Number.isFinite(quantity) || !Number.isFinite(avgCost) || !Number.isFinite(currentPrice)) {
+  if (!symbol || !Number.isFinite(quantity) || !Number.isFinite(avgCost)) {
+    return;
+  }
+  const quote = await fetchLatestQuote(symbol);
+  if (!quote) return;
+  const currentPrice = Number(quote.price);
+  if (!Number.isFinite(currentPrice) || currentPrice <= 0) {
+    showToast(t("stockFetchFailed"), { error: true });
     return;
   }
   const stock = {
@@ -630,14 +666,16 @@ addForm?.addEventListener("submit", (event) => {
     current_price: currentPrice,
     weight: "0.0%",
   };
+  portfolioState.cash = Math.max(0, portfolioState.cash - quantity * currentPrice);
   addDemoStock(stock);
+  updateDemoMetrics();
   addForm.reset();
   if (addSymbolInput) addSymbolInput.value = "";
   if (addNameInput) addNameInput.value = "";
   if (addQtyInput) addQtyInput.value = "";
   if (addAvgInput) addAvgInput.value = "";
-  if (addPriceInput) addPriceInput.value = "";
   closeAddForm();
+  showToast(t("stockAdded"));
 });
 
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
@@ -763,20 +801,20 @@ function startTradeTape() {
   tradeTape.length = 0;
   document.querySelectorAll("tbody tr[data-symbol]").forEach((row, index) => {
     const biasSeed = hashSeed(row.dataset.symbol || String(index));
-    const bias = 0.48 + (biasSeed % 9) / 100 - 0.04;
+    const bias = clamp(0.44 + (biasSeed % 17) / 100 - 0.08, 0.25, 0.75);
     tradeTape.push({
       row,
       index,
       bias,
-      nextAt: performance.now() + index * 210 + Math.random() * 360,
-      cadence: 1400 + Math.random() * 1800,
+      nextAt: performance.now() + Math.random() * 1400,
+      cadence: 1100 + Math.random() * 3200,
       lastTickAt: 0,
     });
   });
   if (tradeTapeTimer) {
     window.clearInterval(tradeTapeTimer);
   }
-  tradeTapeTimer = window.setInterval(pulseTradeTape, 800);
+  tradeTapeTimer = window.setInterval(pulseTradeTape, 600);
   recalculateWeights();
   pulseTradeTape();
 }
@@ -785,14 +823,15 @@ function pulseTradeTape() {
   if (!tradeTape.length) return;
   const now = performance.now();
   const due = tradeTape.filter((item) => item.nextAt <= now);
-  const queue = due.length
-    ? due.sort((a, b) => a.lastTickAt - b.lastTickAt || a.nextAt - b.nextAt)
-    : [...tradeTape].sort((a, b) => a.nextAt - b.nextAt).slice(0, 1);
-  queue.slice(0, 1).forEach((item) => {
+  const pool = due.length ? shuffleCopy(due) : shuffleCopy(tradeTape);
+  const maxMoves = due.length
+    ? clamp(1 + Math.floor(Math.random() * Math.min(4, due.length)), 1, Math.min(4, due.length))
+    : clamp(1 + Math.floor(Math.random() * 3), 1, tradeTape.length);
+  pool.slice(0, maxMoves).forEach((item) => {
     simulateRowTick(item.row, item.index);
     item.lastTickAt = now;
-    item.nextAt = now + item.cadence + Math.random() * 900;
-    item.cadence = 1500 + Math.random() * 2200;
+    item.nextAt = now + item.cadence * (0.55 + Math.random() * 0.9);
+    item.cadence = 1100 + Math.random() * 3400;
   });
 }
 
@@ -834,6 +873,7 @@ function simulateRowTick(row, index) {
   if (detailPanel.getCurrentSymbol && detailPanel.getCurrentSymbol() === symbol && detailPanel.updateCurrentDetail) {
     detailPanel.updateCurrentDetail(buildDynamicDemoDetail(symbol));
   }
+  updateDemoMetrics();
 }
 
 function numberFromMoney(value, fallback) {
@@ -844,6 +884,77 @@ function numberFromMoney(value, fallback) {
 
 function formatNumber(value) {
   return value.toLocaleString("en-US", { maximumFractionDigits: 2 });
+}
+
+function shuffleCopy(items) {
+  const output = [...items];
+  for (let index = output.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [output[index], output[swapIndex]] = [output[swapIndex], output[index]];
+  }
+  return output;
+}
+
+function updateDemoMetrics() {
+  const rows = [...document.querySelectorAll("#positions tr[data-symbol]")];
+  const positionsValue = rows.reduce((sum, row) => sum + (parseMoney(row.children[4]?.textContent) || 0), 0);
+  const totalCostBasis = rows.reduce((sum, row) => {
+    const quantity = parseMoney(row.children[2]?.childNodes?.[0]?.textContent || row.children[2]?.textContent) || 0;
+    const avgCost = parseMoney(row.children[2]?.querySelector(".subvalue")?.textContent || "") || 0;
+    return sum + quantity * avgCost;
+  }, 0);
+  const dailyGain = positionsValue - totalCostBasis;
+  const totalValue = positionsValue + (Number.isFinite(portfolioState.cash) ? portfolioState.cash : 0);
+
+  if (metricEls.positionValue) metricEls.positionValue.textContent = formatMoney(positionsValue);
+  if (metricEls.cashBalance) metricEls.cashBalance.textContent = formatMoney(portfolioState.cash);
+  if (metricEls.totalValue) metricEls.totalValue.textContent = formatMoney(totalValue);
+  if (metricEls.dailyGain) {
+    metricEls.dailyGain.textContent = dailyGain >= 0 ? `+${formatMoney(dailyGain)}` : formatMoney(dailyGain);
+    metricEls.dailyGain.className = dailyGain > 0 ? "gain" : dailyGain < 0 ? "loss" : "";
+  }
+  if (metricEls.income) {
+    metricEls.income.textContent = formatMoney(portfolioState.income);
+  }
+}
+
+async function fetchLatestQuote(symbol) {
+  try {
+    const response = await fetch(`/market/quotes?symbols=${encodeURIComponent(symbol)}`, {
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const quotes = await response.json();
+    const quote = Array.isArray(quotes)
+      ? quotes.find((entry) => String(entry?.symbol || "").toUpperCase() === symbol) || quotes[0]
+      : null;
+    if (!quote) {
+      showToast(t("stockInvalidTicker"), { error: true });
+      return null;
+    }
+    if (quote.error || quote.price === null || quote.price === undefined) {
+      showToast(quote.error || t("stockInvalidTicker"), { error: true });
+      return null;
+    }
+    return quote;
+  } catch (error) {
+    showToast(t("stockFetchFailed"), { error: true });
+    return null;
+  }
+}
+
+function showToast(message, options = {}) {
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.toggle("error", Boolean(options.error));
+  toast.classList.add("show");
+  window.clearTimeout(showToast.timer);
+  showToast.timer = window.setTimeout(() => {
+    toast.classList.remove("show");
+    toast.classList.remove("error");
+  }, options.duration || 2400);
 }
 
 startTradeTape();
