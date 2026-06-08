@@ -334,6 +334,34 @@ tbody tr:hover {
   background: rgba(15, 118, 110, 0.06);
 }
 
+.row-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  min-height: 28px;
+  margin: 0 8px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.row-remove:hover {
+  background: rgba(180, 35, 24, 0.08);
+  border-color: rgba(180, 35, 24, 0.28);
+  color: var(--loss);
+}
+
+.row-remove:focus-visible {
+  outline: 2px solid rgba(180, 35, 24, 0.35);
+  outline-offset: 2px;
+}
+
 .row-gain {
   animation: rowGainPulse 1900ms ease-out;
 }

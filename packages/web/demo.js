@@ -58,10 +58,11 @@ const translations = {
     stockName: "Name",
     stockQty: "Qty",
     stockAvg: "Avg cost",
-    addStockHint: "Add a mock holding that will join the moving demo tape.",
+    addStockHint: "Type a ticker only. The company name and live price are looked up automatically.",
     stockFetchFailed: "Could not load a live price for this ticker.",
     stockInvalidTicker: "Ticker not found. Please check the symbol and try again.",
     stockAdded: "Stock added to demo portfolio.",
+    stockRemoved: "Stock removed from demo portfolio.",
   },
   "zh-Hans": {
     eyebrow: "演示模板",
@@ -119,10 +120,11 @@ const translations = {
     stockName: "名称",
     stockQty: "数量",
     stockAvg: "均价",
-    addStockHint: "添加一只会进入演示动态行情的模拟持仓。",
+    addStockHint: "只需输入代码。公司名称和实时价格会自动从数据源获取。",
     stockFetchFailed: "无法获取该代码的最新价格。",
     stockInvalidTicker: "未找到该代码，请检查后重试。",
     stockAdded: "已将股票加入演示组合。",
+    stockRemoved: "已从演示组合中移除股票。",
   },
   "zh-Hant": {
     eyebrow: "示範模板",
@@ -180,75 +182,12 @@ const translations = {
     stockName: "名稱",
     stockQty: "數量",
     stockAvg: "均價",
-    addStockHint: "新增一筆會進入演示動態行情的模擬持倉。",
+    addStockHint: "只需輸入代號。公司名稱和即時價格會自動從資料源取得。",
     stockFetchFailed: "無法取得此代號的最新價格。",
     stockInvalidTicker: "找不到此代號，請檢查後再試。",
     stockAdded: "已將股票加入演示組合。",
+    stockRemoved: "已從演示組合中移除股票。",
   },
-};
-
-const companyNames = {
-  "zh-Hans": {
-    XEI: "iShares 标普/多伦多高股息 ETF",
-    NVDA: "英伟达",
-    AAPL: "苹果公司",
-    MSFT: "微软",
-    AMZN: "亚马逊公司",
-    GOOGL: "谷歌",
-    ORCL: "甲骨文",
-    CSCO: "思科",
-    KO: "可口可乐",
-    TSLA: "特斯拉",
-    AMD: "超威半导体",
-    META: "元平台公司",
-    NFLX: "奈飞",
-    V: "Visa",
-    JPM: "摩根大通",
-    UNH: "联合健康集团",
-    "BRK B": "伯克希尔哈撒韦 B 类",
-    "T 4.75 2055": "美国国债 4.75% 2055",
-  },
-  "zh-Hant": {
-    XEI: "iShares 標普/多倫多高股息 ETF",
-    NVDA: "輝達",
-    AAPL: "蘋果公司",
-    MSFT: "微軟",
-    AMZN: "亞馬遜公司",
-    GOOGL: "谷歌",
-    ORCL: "甲骨文",
-    CSCO: "思科",
-    KO: "可口可樂",
-    TSLA: "特斯拉",
-    AMD: "超威半導體",
-    META: "Meta Platforms",
-    NFLX: "Netflix",
-    V: "Visa",
-    JPM: "摩根大通",
-    UNH: "聯合健康集團",
-    "BRK B": "波克夏海瑟威 B 類",
-    "T 4.75 2055": "美國國債 4.75% 2055",
-  },
-};
-
-const defaults = {
-  XEI: "iShares S&P/TSX High Dividend ETF",
-  NVDA: "NVIDIA Corp",
-  AAPL: "Apple Inc",
-  MSFT: "Microsoft Corp",
-  AMZN: "Amazon.com Inc",
-  GOOGL: "Alphabet Inc",
-  ORCL: "Oracle Corp",
-  CSCO: "Cisco Systems Inc",
-  KO: "Coca-Cola Co",
-  TSLA: "Tesla Inc",
-  AMD: "Advanced Micro Devices Inc",
-  META: "Meta Platforms Inc",
-  NFLX: "Netflix Inc",
-  V: "Visa Inc",
-  JPM: "JPMorgan Chase & Co",
-  UNH: "UnitedHealth Group Inc",
-  "BRK B": "Berkshire Hathaway Class B",
-  "T 4.75 2055": "US Treasury Bond",
 };
 
 function t(key) {
@@ -456,10 +395,6 @@ function summarizeSignals(rows) {
   };
 }
 
-function getDisplayName(symbol) {
-  return companyNames[state.language]?.[symbol] || defaults[symbol] || symbol;
-}
-
 function buildDynamicDemoDetail(symbol) {
   const snapshot = readSnapshot(symbol);
   const fallbackPrice = demoDetailOverrides[symbol]?.current_price || demoDetail.current_price;
@@ -471,11 +406,11 @@ function buildDynamicDemoDetail(symbol) {
   const stats = generateProxyStats(symbol, price, avgCost, pctMove);
   const signals = buildSignalRowsFromStats(stats, price);
   const vote = summarizeSignals(signals);
-  const name = snapshot?.name || defaults[symbol] || demoDetail.name;
+  const name = snapshot?.name || demoDetail.name || symbol;
   return {
     symbol,
     name,
-    name_zh: defaults[symbol] ? getDisplayName(symbol) : name,
+    name_zh: name,
     current_price: round(price, 2),
     position: {
       quantity: round(quantity, 2),
@@ -587,10 +522,10 @@ const theme = document.querySelector("#demo-theme");
 const addToggle = document.querySelector("#demo-add-toggle");
 const addForm = document.querySelector("#demo-add-form");
 const addSymbolInput = document.querySelector("#demo-stock-symbol");
-const addNameInput = document.querySelector("#demo-stock-name");
 const addQtyInput = document.querySelector("#demo-stock-qty");
 const addAvgInput = document.querySelector("#demo-stock-avg");
 const positionsBody = document.querySelector("#positions");
+const symbolSuggestions = document.querySelector("#demo-symbol-suggestions");
 const toast = document.querySelector("#toast");
 const metricEls = {
   totalValue: document.querySelector("#demo-total-value"),
@@ -610,6 +545,11 @@ const portfolioState = {
   dailySwingPct: null,
   dailySwingDirection: null,
 };
+const symbolSearchState = {
+  requestId: 0,
+  timer: null,
+};
+const symbolNameCache = new Map();
 const detailPanel = createDetailPanelController({
   t,
   loadDetail: async (symbol) => {
@@ -617,10 +557,7 @@ const detailPanel = createDetailPanelController({
     return buildDynamicDemoDetail(symbol);
   },
   getDisplayName: (detail) => {
-    if (state.language === "zh-Hans" || state.language === "zh-Hant") {
-      return detail.name_zh || detail.name || detail.symbol;
-    }
-    return detail.name || detail.name_zh || detail.symbol;
+    return detail.name || detail.symbol;
   },
 });
 
@@ -631,6 +568,7 @@ applyTheme();
 detailPanel.bind();
 markDemoRows();
 updateDemoMetrics();
+startTradeTape();
 
 language.addEventListener("change", () => {
   state.language = language.value;
@@ -644,23 +582,30 @@ theme.addEventListener("change", () => {
   applyTheme();
 });
 
+addSymbolInput?.addEventListener("input", (event) => {
+  queueSymbolSuggestions(event.target?.value || "");
+});
+
 addToggle?.addEventListener("click", toggleAddForm);
 addForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
   const symbol = normalizeText(addSymbolInput?.value).toUpperCase();
-  const name = normalizeText(addNameInput?.value) || getDisplayName(symbol) || symbol;
   const quantity = Number(addQtyInput?.value);
   const avgCost = Number(addAvgInput?.value);
   if (!symbol || !Number.isFinite(quantity) || !Number.isFinite(avgCost)) {
     return;
   }
-  const quote = await fetchLatestQuote(symbol);
-  if (!quote) return;
-  const currentPrice = Number(quote.price);
+  const match = await fetchSymbolMatch(symbol);
+  if (!match) {
+    showToast(t("stockInvalidTicker"), { error: true });
+    return;
+  }
+  const currentPrice = await fetchLatestPrice(symbol);
   if (!Number.isFinite(currentPrice) || currentPrice <= 0) {
     showToast(t("stockFetchFailed"), { error: true });
     return;
   }
+  const name = normalizeText(match.name) || symbol;
   const stock = {
     symbol,
     name,
@@ -674,7 +619,6 @@ addForm?.addEventListener("submit", async (event) => {
   updateDemoMetrics();
   addForm.reset();
   if (addSymbolInput) addSymbolInput.value = "";
-  if (addNameInput) addNameInput.value = "";
   if (addQtyInput) addQtyInput.value = "";
   if (addAvgInput) addAvgInput.value = "";
   closeAddForm();
@@ -687,10 +631,6 @@ function applyLanguage() {
   document.documentElement.lang = state.language;
   document.querySelectorAll("[data-i18n]").forEach((node) => {
     node.textContent = translations[state.language][node.dataset.i18n] || node.textContent;
-  });
-  document.querySelectorAll("[data-company]").forEach((node) => {
-    const symbol = node.dataset.company;
-    node.textContent = companyNames[state.language]?.[symbol] || defaults[symbol] || node.textContent || "";
   });
   document.querySelectorAll("[data-i18n-aria]").forEach((node) => {
     const key = node.dataset.i18nAria;
@@ -716,6 +656,7 @@ function markDemoRows() {
     row.tabIndex = 0;
     row.setAttribute("role", "button");
     row.setAttribute("aria-label", row.dataset.symbol || "");
+    ensureRowControls(row);
   });
 }
 
@@ -727,6 +668,7 @@ function buildDemoRowMarkup(stock) {
     <tr data-symbol="${escapeAttribute(stock.symbol)}">
       <td>
         <span class="symbol">${escapeHtml(stock.symbol)}</span>
+        <button type="button" class="row-remove" aria-label="Remove ${escapeAttribute(stock.symbol)}" data-remove-symbol="${escapeAttribute(stock.symbol)}">−</button>
         <span class="description" data-company="${escapeAttribute(stock.symbol)}">${escapeHtml(stock.name)}</span>
       </td>
       <td>${escapeHtml(stock.weight)}</td>
@@ -739,6 +681,39 @@ function buildDemoRowMarkup(stock) {
       <td class="${pnlClass}">${escapeHtml(formatMoney(pnl))}</td>
     </tr>
   `;
+}
+
+function ensureRowControls(row) {
+  const firstCell = row.children[0];
+  if (!firstCell || firstCell.querySelector(".row-remove")) return;
+  const symbol = row.dataset.symbol || "";
+  const removeButton = document.createElement("button");
+  removeButton.type = "button";
+  removeButton.className = "row-remove";
+  removeButton.textContent = "−";
+  removeButton.setAttribute("aria-label", `Remove ${symbol}`);
+  removeButton.dataset.removeSymbol = symbol;
+  removeButton.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    removeDemoStock(symbol);
+  });
+  firstCell.insertBefore(removeButton, firstCell.querySelector(".description")?.nextSibling || null);
+}
+
+function removeDemoStock(symbol) {
+  const row = document.querySelector(`#positions tr[data-symbol="${escapeAttribute(symbol)}"]`);
+  if (!row) return;
+  const isActive = detailPanel.getCurrentSymbol && detailPanel.getCurrentSymbol() === symbol;
+  row.remove();
+  if (isActive && detailPanel.close) {
+    detailPanel.close();
+  }
+  markDemoRows();
+  recalculateWeights();
+  startTradeTape();
+  updateDemoMetrics();
+  showToast(t("stockRemoved"));
 }
 
 function getRowSnapshotData(row) {
@@ -914,7 +889,60 @@ function updateDemoMetrics() {
   }
 }
 
-async function fetchLatestQuote(symbol) {
+function queueSymbolSuggestions(query) {
+  if (!symbolSuggestions) return;
+  window.clearTimeout(symbolSearchState.timer);
+  const trimmed = normalizeText(query);
+  if (trimmed.length < 2) {
+    symbolSuggestions.innerHTML = "";
+    return;
+  }
+  symbolSearchState.timer = window.setTimeout(() => {
+    refreshSymbolSuggestions(trimmed);
+  }, 180);
+}
+
+async function refreshSymbolSuggestions(query) {
+  if (!symbolSuggestions) return;
+  const requestId = ++symbolSearchState.requestId;
+  const matches = await searchSymbolMatches(query);
+  if (requestId !== symbolSearchState.requestId) return;
+  symbolSuggestions.innerHTML = matches
+    .map(
+      (match) =>
+        `<option value="${escapeHtml(match.symbol)}" label="${escapeHtml(match.name || match.symbol)}"></option>`,
+    )
+    .join("");
+}
+
+async function searchSymbolMatches(query) {
+  try {
+    const response = await fetch(`/market/search?query=${encodeURIComponent(query)}&limit=8`, {
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) return [];
+    const matches = await response.json();
+    return Array.isArray(matches) ? matches : [];
+  } catch {
+    return [];
+  }
+}
+
+async function fetchSymbolMatch(symbol) {
+  const normalized = normalizeText(symbol).toUpperCase();
+  if (!normalized) return null;
+  if (symbolNameCache.has(normalized)) {
+    return { symbol: normalized, name: symbolNameCache.get(normalized) };
+  }
+  const matches = await searchSymbolMatches(normalized);
+  const exact = matches.find((match) => String(match?.symbol || "").toUpperCase() === normalized);
+  if (!exact) return null;
+  const name = normalizeText(exact.name) || normalized;
+  symbolNameCache.set(normalized, name);
+  return { symbol: normalized, name };
+}
+
+async function fetchLatestPrice(symbol) {
   try {
     const response = await fetch(`/market/quotes?symbols=${encodeURIComponent(symbol)}`, {
       headers: { Accept: "application/json" },
@@ -934,7 +962,7 @@ async function fetchLatestQuote(symbol) {
       showToast(quote.error || t("stockInvalidTicker"), { error: true });
       return null;
     }
-    return quote;
+    return Number(quote.price);
   } catch (error) {
     showToast(t("stockFetchFailed"), { error: true });
     return null;

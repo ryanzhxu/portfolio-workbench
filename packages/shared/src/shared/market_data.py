@@ -2,13 +2,19 @@ from __future__ import annotations
 
 import asyncio
 import csv
+import json
 from io import StringIO
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 
-import httpx
 from pydantic import BaseModel
+
+YAHOO_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+}
 
 
 class Quote(BaseModel):
@@ -24,22 +30,38 @@ class Quote(BaseModel):
     error: str | None = None
 
 
+class SymbolMatch(BaseModel):
+    symbol: str
+    name: str | None = None
+    exchange: str | None = None
+    quote_type: str | None = None
+    source: str = "yahoo_search"
+
+
 async def fetch_quotes(symbols: list[str], timeout_seconds: float = 10.0) -> list[Quote]:
     cleaned = sorted({s.strip().upper() for s in symbols if s.strip()})
     if not cleaned:
         return []
-    async with httpx.AsyncClient(timeout=timeout_seconds, follow_redirects=True) as client:
-        return await asyncio.gather(*[_fetch_yahoo_quote(client, symbol) for symbol in cleaned])
+    return await asyncio.gather(*[_fetch_yahoo_quote(symbol, timeout_seconds) for symbol in cleaned])
 
 
-async def _fetch_yahoo_quote(client: httpx.AsyncClient, symbol: str) -> Quote:
+async def fetch_symbol_matches(query: str, limit: int = 8, timeout_seconds: float = 10.0) -> list[SymbolMatch]:
+    cleaned = query.strip()
+    if not cleaned:
+        return []
+    return await asyncio.to_thread(_fetch_yahoo_search_sync, cleaned, limit, timeout_seconds)
+
+
+async def _fetch_yahoo_quote(symbol: str, timeout_seconds: float) -> Quote:
+    return await asyncio.to_thread(_fetch_yahoo_quote_sync, symbol, timeout_seconds)
+
+
+def _fetch_yahoo_quote_sync(symbol: str, timeout_seconds: float) -> Quote:
     now = datetime.now(timezone.utc)
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
     params = {"range": "1d", "interval": "1m"}
     try:
-        resp = await client.get(url, params=params)
-        resp.raise_for_status()
-        data = resp.json()
+        data = _request_json(url, params=params, headers=YAHOO_HEADERS, timeout_seconds=timeout_seconds)
         result = data["chart"]["result"][0]
         meta = result["meta"]
         price = _decimal(meta.get("regularMarketPrice"))
@@ -48,9 +70,7 @@ async def _fetch_yahoo_quote(client: httpx.AsyncClient, symbol: str) -> Quote:
         change_percent = None
         if price is not None and previous_close not in (None, Decimal("0")):
             change = price - previous_close
-            change_percent = (change / previous_close * Decimal("100")).quantize(
-                Decimal("0.01")
-            )
+            change_percent = (change / previous_close * Decimal("100")).quantize(Decimal("0.01"))
         return Quote(
             symbol=symbol,
             price=price,
@@ -62,21 +82,20 @@ async def _fetch_yahoo_quote(client: httpx.AsyncClient, symbol: str) -> Quote:
             as_of=now,
         )
     except Exception as exc:
-        fallback = await _fetch_stooq_quote(client, symbol)
+        fallback = _fetch_stooq_quote_sync(symbol, timeout_seconds)
         if fallback.error is None:
             return fallback
         return Quote(symbol=symbol, as_of=now, error=f"{exc}; fallback: {fallback.error}")
 
 
-async def _fetch_stooq_quote(client: httpx.AsyncClient, symbol: str) -> Quote:
+def _fetch_stooq_quote_sync(symbol: str, timeout_seconds: float) -> Quote:
     now = datetime.now(timezone.utc)
     stooq_symbol = _stooq_symbol(symbol)
     url = "https://stooq.com/q/l/"
     params = {"s": stooq_symbol, "f": "sd2t2ohlcv", "h": "", "e": "csv"}
     try:
-        resp = await client.get(url, params=params)
-        resp.raise_for_status()
-        rows = list(csv.DictReader(StringIO(resp.text)))
+        text = _request_text(url, params=params, timeout_seconds=timeout_seconds)
+        rows = list(csv.DictReader(StringIO(text)))
         if not rows:
             raise ValueError("No CSV rows returned")
         row = rows[0]
@@ -92,6 +111,70 @@ async def _fetch_stooq_quote(client: httpx.AsyncClient, symbol: str) -> Quote:
         )
     except Exception as exc:
         return Quote(symbol=symbol, source="stooq_csv", as_of=now, error=str(exc))
+
+
+def _fetch_yahoo_search_sync(query: str, limit: int, timeout_seconds: float) -> list[SymbolMatch]:
+    url = "https://query2.finance.yahoo.com/v1/finance/search"
+    params = {
+        "q": query,
+        "quotesCount": max(1, min(limit, 20)),
+        "newsCount": 0,
+        "listsCount": 0,
+        "enableFuzzyQuery": "false",
+    }
+    try:
+        data = _request_json(url, params=params, headers=YAHOO_HEADERS, timeout_seconds=timeout_seconds)
+        quotes = data.get("quotes") or []
+        matches: list[SymbolMatch] = []
+        for item in quotes:
+            symbol = str(item.get("symbol") or "").strip().upper()
+            if not symbol:
+                continue
+            name = item.get("longname") or item.get("shortname") or item.get("name")
+            exchange = item.get("exchDisp") or item.get("exchange")
+            quote_type = item.get("quoteType")
+            matches.append(
+                SymbolMatch(
+                    symbol=symbol,
+                    name=name,
+                    exchange=exchange,
+                    quote_type=quote_type,
+                )
+            )
+        query_upper = query.strip().upper()
+        matches.sort(
+            key=lambda item: (
+                0 if item.symbol == query_upper else 1 if item.symbol.startswith(query_upper) else 2,
+                item.symbol,
+            )
+        )
+        return matches[:limit]
+    except Exception:
+        return []
+
+
+def _request_json(
+    url: str,
+    *,
+    params: dict[str, Any] | None = None,
+    headers: dict[str, str] | None = None,
+    timeout_seconds: float = 10.0,
+) -> dict[str, Any]:
+    payload = _request_text(url, params=params, headers=headers, timeout_seconds=timeout_seconds)
+    return json.loads(payload)
+
+
+def _request_text(
+    url: str,
+    *,
+    params: dict[str, Any] | None = None,
+    headers: dict[str, str] | None = None,
+    timeout_seconds: float = 10.0,
+) -> str:
+    request_url = f"{url}?{urlencode(params or {})}" if params else url
+    request = Request(request_url, headers=headers or {})
+    with urlopen(request, timeout=timeout_seconds) as response:
+        return response.read().decode("utf-8")
 
 
 def _decimal(value: Any) -> Decimal | None:

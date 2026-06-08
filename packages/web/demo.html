@@ -79,13 +79,9 @@
             </div>
             <form id="demo-add-form" class="demo-add-form" hidden>
               <div class="demo-add-grid">
-                <label class="demo-field">
+                <label class="demo-field demo-field-wide">
                   <span data-i18n="stockSymbol">Symbol</span>
-                  <input id="demo-stock-symbol" name="symbol" type="text" maxlength="16" placeholder="META" />
-                </label>
-                <label class="demo-field">
-                  <span data-i18n="stockName">Name</span>
-                  <input id="demo-stock-name" name="name" type="text" placeholder="Meta Platforms Inc" />
+                  <input id="demo-stock-symbol" name="symbol" type="text" maxlength="16" placeholder="AAPL" autocomplete="off" spellcheck="false" list="demo-symbol-suggestions" />
                 </label>
                 <label class="demo-field">
                   <span data-i18n="stockQty">Qty</span>
@@ -97,10 +93,11 @@
                 </label>
               </div>
               <div class="demo-add-actions">
-                <p class="fineprint" data-i18n="addStockHint">Add a mock holding that will join the moving demo tape.</p>
+                <p class="fineprint" data-i18n="addStockHint">Type a ticker only. The company name and live price are looked up automatically.</p>
                 <button type="submit" data-i18n="addStock">Add stock</button>
               </div>
             </form>
+            <datalist id="demo-symbol-suggestions"></datalist>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -517,7 +514,7 @@
     </aside>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script src="./detail-panel.js?v=8"></script>
-    <script src="./demo.js?v=11"></script>
-    <script src="./pwa.js?v=11"></script>
+    <script src="./demo.js?v=14"></script>
+    <script src="./pwa.js?v=14"></script>
   </body>
 </html>
