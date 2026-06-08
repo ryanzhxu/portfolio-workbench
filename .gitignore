@@ -8,6 +8,10 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 dist/
+node_modules/
+apps/v2/node_modules/
+apps/v2/.next/
+apps/v2/out/
 *.egg-info/
 data/*.xml
 data/*.db

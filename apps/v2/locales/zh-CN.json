@@ -1,0 +1,49 @@
+{
+  "app": {
+    "wordmark": "投资组合工作台",
+    "dashboard": "仪表盘",
+    "holdings": "持仓",
+    "watchlist": "关注列表",
+    "theme": "主题",
+    "language": "语言"
+  },
+  "header": {
+    "portfolioValue": "组合市值",
+    "dailyPnl": "日内盈亏",
+    "updated": "已更新"
+  },
+  "table": {
+    "ticker": "代码",
+    "name": "名称",
+    "price": "价格",
+    "changePct": "涨跌 %",
+    "changeAbs": "涨跌 $",
+    "marketCap": "市值",
+    "volume": "成交量",
+    "sparkline": "7 日走势",
+    "watchlist": "自选"
+  },
+  "drawer": {
+    "currentPrice": "当前价格",
+    "stats": "关键指标",
+    "indicators": "指标",
+    "peRatio": "市盈率",
+    "high52w": "52 周高点",
+    "low52w": "52 周低点",
+    "volume": "成交量",
+    "marketCap": "市值",
+    "close": "关闭",
+    "rsi14": "RSI（14）",
+    "macd": "MACD",
+    "signal": "信号线",
+    "weekChange": "7 日涨跌",
+    "rangePosition": "区间位置",
+    "shares": "股数",
+    "history30": "30 日走势",
+    "addWatchlist": "加入自选",
+    "removeWatchlist": "移出自选"
+  },
+  "live": {
+    "banner": "实时数据 · 每 30 秒刷新"
+  }
+}

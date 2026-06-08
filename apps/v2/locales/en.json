@@ -1,0 +1,49 @@
+{
+  "app": {
+    "wordmark": "Portfolio Workbench",
+    "dashboard": "Dashboard",
+    "holdings": "Holdings",
+    "watchlist": "Watchlist",
+    "theme": "Theme",
+    "language": "Language"
+  },
+  "header": {
+    "portfolioValue": "Portfolio value",
+    "dailyPnl": "Daily P&L",
+    "updated": "Updated"
+  },
+  "table": {
+    "ticker": "Ticker",
+    "name": "Name",
+    "price": "Price",
+    "changePct": "Change %",
+    "changeAbs": "Change $",
+    "marketCap": "Market Cap",
+    "volume": "Volume",
+    "sparkline": "7D Sparkline",
+    "watchlist": "Watchlist"
+  },
+  "drawer": {
+    "currentPrice": "Current price",
+    "stats": "Key stats",
+    "indicators": "Indicators",
+    "peRatio": "P/E Ratio",
+    "high52w": "52W High",
+    "low52w": "52W Low",
+    "volume": "Volume",
+    "marketCap": "Market Cap",
+    "close": "Close",
+    "rsi14": "RSI (14)",
+    "macd": "MACD",
+    "signal": "Signal",
+    "weekChange": "7D Change",
+    "rangePosition": "Range Position",
+    "shares": "Shares",
+    "history30": "30-day history",
+    "addWatchlist": "Add to watchlist",
+    "removeWatchlist": "Remove from watchlist"
+  },
+  "live": {
+    "banner": "Live data · Refreshes every 30 s"
+  }
+}

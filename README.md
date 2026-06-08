@@ -12,6 +12,7 @@ Personal finance monorepo — IBKR Flex data pipeline, storage, and API.
 | `shared` | Provider-neutral LLM wrapper, free quote fetcher, RSS news, suggestions, RegTech demo helpers |
 | `api`   | FastAPI service (ingest trigger, trades, positions endpoints) |
 | `web`   | Static dashboard served by the FastAPI app at `/app/` |
+| `apps/v2` | Parallel Next.js + Tailwind + shadcn-style scaffold served at `/v2` |
 
 ## Setup
 
@@ -73,6 +74,24 @@ uv run python -m uvicorn api.main:app --reload --port 8000
 
 Dashboard: http://localhost:8000/app/
 
+### v2 frontend
+```bash
+cd apps/v2
+pnpm install
+pnpm dev
+```
+
+Build:
+```bash
+pnpm build
+pnpm typecheck
+```
+
+Render service:
+- `apps/v2/render.yaml`
+- base path: `/v2`
+- public route: `https://<your-render-domain>/v2`
+
 Endpoints:
 - `POST /flex/ingest` — trigger background ingest
 - `GET  /flex/status` — poll ingest run status
@@ -86,6 +105,10 @@ Endpoints:
 - `GET  /positions/summary` — NAV + unrealized PnL summary
 - `GET  /cash-transactions/` — dividends, interest, tax rows
 - `POST /regtech/screen` — demo entity screening using the shared RegTech helpers
+
+### v2 routes
+- `/v2` — calm portfolio dashboard scaffold
+- `/v2/live` — live data view using the shared backend APIs
 
 ## Optional AI Provider
 

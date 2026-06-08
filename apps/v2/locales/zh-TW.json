@@ -1,0 +1,49 @@
+{
+  "app": {
+    "wordmark": "投資組合工作台",
+    "dashboard": "儀表板",
+    "holdings": "持倉",
+    "watchlist": "關注清單",
+    "theme": "主題",
+    "language": "語言"
+  },
+  "header": {
+    "portfolioValue": "組合市值",
+    "dailyPnl": "日內盈虧",
+    "updated": "已更新"
+  },
+  "table": {
+    "ticker": "代號",
+    "name": "名稱",
+    "price": "價格",
+    "changePct": "漲跌 %",
+    "changeAbs": "漲跌 $",
+    "marketCap": "市值",
+    "volume": "成交量",
+    "sparkline": "7 日走勢",
+    "watchlist": "自選"
+  },
+  "drawer": {
+    "currentPrice": "目前價格",
+    "stats": "關鍵指標",
+    "indicators": "指標",
+    "peRatio": "本益比",
+    "high52w": "52 週高點",
+    "low52w": "52 週低點",
+    "volume": "成交量",
+    "marketCap": "市值",
+    "close": "關閉",
+    "rsi14": "RSI（14）",
+    "macd": "MACD",
+    "signal": "訊號線",
+    "weekChange": "7 日漲跌",
+    "rangePosition": "區間位置",
+    "shares": "股數",
+    "history30": "30 日走勢",
+    "addWatchlist": "加入自選",
+    "removeWatchlist": "移出自選"
+  },
+  "live": {
+    "banner": "即時資料 · 每 30 秒更新"
+  }
+}

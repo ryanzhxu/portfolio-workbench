@@ -1,0 +1,10 @@
+{
+  "name": "portfolio-workbench",
+  "private": true,
+  "scripts": {
+    "dev:v2": "pnpm --filter v2 dev",
+    "build:v2": "pnpm --filter v2 build",
+    "start:v2": "pnpm --filter v2 start",
+    "typecheck:v2": "pnpm --filter v2 typecheck"
+  }
+}

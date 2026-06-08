@@ -23,6 +23,7 @@ root docs when behavior changes.
 - `packages/shared` - reusable market data, news, suggestions, RegTech, and technical indicator helpers
 - `packages/api` - FastAPI app, routers, and service orchestration
 - `packages/web` - static dashboard, demo page, PWA assets, and shared detail drawer
+- `apps/v2` - parallel Next.js + Tailwind scaffold for the `/v2` and `/v2/live` routes
 - `scripts/ingest_flex.py` - CLI ingest entrypoint
 - `data/` - local SQLite DB and raw Flex XML; treat as private/local-only
 
@@ -57,6 +58,17 @@ root docs when behavior changes.
 - the detail drawer is shared by live and demo modes
 - technical indicators should be computed in code whenever they are mathematically derivable
 - if history is unavailable, symbol detail should degrade gracefully instead of breaking the page
+
+## v2 Scaffolding Notes
+
+- v2 lives in `apps/v2` and must stay isolated from `packages/web`
+- the v2 routes are `/v2` and `/v2/live`
+- v2 uses a separate Node workspace with its own `package.json`, Tailwind config, and Render config
+- v2 should keep the same backend APIs but not reuse or modify the v1 frontend code
+- keep the v2 design calm, dense, and finance-appropriate with hairline borders, tabular numerals, and subtle motion
+- if you change v2 routes, copy, or layout, make sure the words `demo` and `mock` do not appear in user-facing UI copy, routes, or filenames
+- v2 local checks should include `pnpm --filter v2 typecheck` and `pnpm --filter v2 build`
+- v2 Render deployment lives in `apps/v2/render.yaml` and should preserve the `/v2` base path
 
 ## Current Web Expectations
 

@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: portfolio-workbench-v2
+    env: node
+    rootDir: apps/v2
+    buildCommand: npm run build
+    startCommand: npm run start
+    envVars:
+      - key: NEXT_PUBLIC_API_BASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_BASE_PATH
+        value: /v2
