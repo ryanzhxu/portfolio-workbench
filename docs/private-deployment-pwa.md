@@ -61,6 +61,7 @@ Use this when you want to publish the mock/demo page only and keep the real IBKR
 6. Deploy the site. The published `index.html` will be the demo page only.
 
 The build script also rewrites the manifest and PWA asset paths so the demo can stand alone at the site root.
+The demo frontend now unregisters any existing service worker and clears browser caches on load, so it behaves like a fresh static demo rather than a cached app shell.
 
 ## Minimum Security Before Public Internet
 

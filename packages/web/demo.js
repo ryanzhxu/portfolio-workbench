@@ -166,6 +166,10 @@ const companyNames = {
     NVDA: "英伟达",
     AAPL: "苹果公司",
     MSFT: "微软",
+    AMZN: "亚马逊公司",
+    GOOGL: "谷歌",
+    TSLA: "特斯拉",
+    AMD: "超威半导体",
     "BRK B": "伯克希尔哈撒韦 B 类",
     "T 4.75 2055": "美国国债 4.75% 2055",
   },
@@ -174,6 +178,10 @@ const companyNames = {
     NVDA: "輝達",
     AAPL: "蘋果公司",
     MSFT: "微軟",
+    AMZN: "亞馬遜公司",
+    GOOGL: "谷歌",
+    TSLA: "特斯拉",
+    AMD: "超威半導體",
     "BRK B": "波克夏海瑟威 B 類",
     "T 4.75 2055": "美國國債 4.75% 2055",
   },
@@ -184,6 +192,10 @@ const defaults = {
   NVDA: "NVIDIA Corp",
   AAPL: "Apple Inc",
   MSFT: "Microsoft Corp",
+  AMZN: "Amazon.com Inc",
+  GOOGL: "Alphabet Inc",
+  TSLA: "Tesla Inc",
+  AMD: "Advanced Micro Devices Inc",
   "BRK B": "Berkshire Hathaway Class B",
   "T 4.75 2055": "US Treasury Bond",
 };
@@ -502,6 +514,10 @@ const demoDetailOverrides = {
   NVDA: { current_price: 219.51, position: { quantity: 84, avg_cost: 159.2, unrealized_pnl: 5066.04 } },
   AAPL: { current_price: 304.99, position: { quantity: 48, avg_cost: 201.7, unrealized_pnl: 4957.92 } },
   MSFT: { current_price: 419.09, position: { quantity: 31, avg_cost: 453.45, unrealized_pnl: -1065.16 } },
+  AMZN: { current_price: 205.11, position: { quantity: 36, avg_cost: 176.42, unrealized_pnl: 1033.88 } },
+  GOOGL: { current_price: 174.22, position: { quantity: 28, avg_cost: 152.8, unrealized_pnl: 599.76 } },
+  TSLA: { current_price: 219.08, position: { quantity: 19, avg_cost: 225.14, unrealized_pnl: -115.14 } },
+  AMD: { current_price: 151.83, position: { quantity: 41, avg_cost: 133.1, unrealized_pnl: 768.93 } },
   "BRK B": { current_price: 479.98, position: { quantity: 22, avg_cost: 513.97, unrealized_pnl: -747.78 } },
   "T 4.75 2055": { current_price: 94.5, position: { quantity: 10000, avg_cost: 98.06, unrealized_pnl: -356.3 } },
 };
@@ -546,7 +562,6 @@ theme.addEventListener("change", () => {
 });
 
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
-startTradeTape();
 
 function applyLanguage() {
   document.documentElement.lang = state.language;
@@ -587,14 +602,14 @@ function startTradeTape() {
     tradeTape.push({
       row,
       index,
-      nextAt: performance.now() + index * 160 + Math.random() * 220,
-      cadence: 650 + index * 120 + Math.random() * 500,
+      nextAt: performance.now() + index * 130 + Math.random() * 180,
+      cadence: 550 + index * 95 + Math.random() * 450,
     });
   });
   if (tradeTapeTimer) {
     window.clearInterval(tradeTapeTimer);
   }
-  tradeTapeTimer = window.setInterval(pulseTradeTape, 350);
+  tradeTapeTimer = window.setInterval(pulseTradeTape, 250);
   pulseTradeTape();
 }
 
@@ -620,7 +635,7 @@ function simulateRowTick(row, index) {
 
   const bias = [0.54, 0.47, 0.58, 0.44, 0.52, 0.42][index] ?? 0.5;
   const direction = Math.random() < bias ? 1 : -1;
-  const pct = (Math.random() * 1.25 + 0.08).toFixed(2);
+  const pct = (Math.random() * 1.8 + 0.18).toFixed(2);
   const current = numberFromMoney(liveCell.textContent, 100);
   const next = Math.max(1, current * (1 + direction * Number(pct) / 100));
   const value = numberFromMoney(valueCell.textContent, 1000);
@@ -659,3 +674,5 @@ function numberFromMoney(value, fallback) {
 function formatNumber(value) {
   return value.toLocaleString("en-US", { maximumFractionDigits: 2 });
 }
+
+startTradeTape();
