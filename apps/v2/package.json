@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "mkdir -p .next/standalone/apps/v2/.next && cp -R .next/static .next/standalone/apps/v2/.next/",
     "start": "HOSTNAME=0.0.0.0 node .next/standalone/apps/v2/server.js",
     "typecheck": "tsc --noEmit"
   },
