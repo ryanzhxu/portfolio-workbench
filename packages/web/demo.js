@@ -606,6 +606,7 @@ const state = {
 const portfolioState = {
   cash: parseMoney(metricEls.cashBalance?.textContent) || 0,
   income: parseMoney(metricEls.income?.textContent) || 0,
+  openingTotalValue: null,
 };
 const detailPanel = createDetailPanelController({
   t,
@@ -801,20 +802,20 @@ function startTradeTape() {
   tradeTape.length = 0;
   document.querySelectorAll("tbody tr[data-symbol]").forEach((row, index) => {
     const biasSeed = hashSeed(row.dataset.symbol || String(index));
-    const bias = clamp(0.44 + (biasSeed % 17) / 100 - 0.08, 0.25, 0.75);
+    const bias = clamp(0.49 + (biasSeed % 9) / 100 - 0.04, 0.42, 0.58);
     tradeTape.push({
       row,
       index,
       bias,
-      nextAt: performance.now() + Math.random() * 1400,
-      cadence: 1100 + Math.random() * 3200,
+      nextAt: performance.now() + 1200 + Math.random() * 4200,
+      cadence: 3500 + Math.random() * 6500,
       lastTickAt: 0,
     });
   });
   if (tradeTapeTimer) {
     window.clearInterval(tradeTapeTimer);
   }
-  tradeTapeTimer = window.setInterval(pulseTradeTape, 600);
+  tradeTapeTimer = window.setInterval(pulseTradeTape, 1000);
   recalculateWeights();
   pulseTradeTape();
 }
@@ -823,15 +824,13 @@ function pulseTradeTape() {
   if (!tradeTape.length) return;
   const now = performance.now();
   const due = tradeTape.filter((item) => item.nextAt <= now);
-  const pool = due.length ? shuffleCopy(due) : shuffleCopy(tradeTape);
-  const maxMoves = due.length
-    ? clamp(1 + Math.floor(Math.random() * Math.min(4, due.length)), 1, Math.min(4, due.length))
-    : clamp(1 + Math.floor(Math.random() * 3), 1, tradeTape.length);
+  const pool = due.length ? shuffleCopy(due) : Math.random() < 0.25 ? shuffleCopy(tradeTape).slice(0, 1) : [];
+  const maxMoves = pool.length ? Math.min(pool.length, Math.random() < 0.82 ? 1 : 2) : 0;
   pool.slice(0, maxMoves).forEach((item) => {
     simulateRowTick(item.row, item.index);
     item.lastTickAt = now;
-    item.nextAt = now + item.cadence * (0.55 + Math.random() * 0.9);
-    item.cadence = 1100 + Math.random() * 3400;
+    item.nextAt = now + item.cadence * (0.85 + Math.random() * 0.45);
+    item.cadence = 3500 + Math.random() * 6500;
   });
 }
 
@@ -843,7 +842,7 @@ function simulateRowTick(row, index) {
 
   const snapshot = getRowSnapshotData(row);
   const direction = Math.random() < ((tradeTape[index]?.bias ?? 0.5)) ? 1 : -1;
-  const volatility = Math.random() < 0.12 ? Math.random() * 0.9 + 0.25 : Math.random() * 0.45 + 0.04;
+  const volatility = Math.random() < 0.08 ? Math.random() * 0.12 + 0.04 : Math.random() * 0.06 + 0.01;
   const pct = volatility.toFixed(2);
   const current = numberFromMoney(liveCell.textContent, 100);
   const next = Math.max(1, current * (1 + direction * Number(pct) / 100));
@@ -860,14 +859,6 @@ function simulateRowTick(row, index) {
   pnlCell.className = nextPnl > 0 ? "gain" : nextPnl < 0 ? "loss" : "";
 
   recalculateWeights();
-
-  const daily = document.querySelector("[data-i18n='dailyGain']")?.nextElementSibling;
-  if (daily && Math.random() < 0.35) {
-    const dailyDirection = Math.random() > 0.48 ? 1 : -1;
-    const amount = formatNumber(Math.random() * 240 + 20);
-    daily.textContent = `${dailyDirection > 0 ? "+" : "-"}$${amount}`;
-    daily.className = dailyDirection > 0 ? "gain" : "loss";
-  }
 
   const symbol = row.dataset.symbol || "";
   if (detailPanel.getCurrentSymbol && detailPanel.getCurrentSymbol() === symbol && detailPanel.updateCurrentDetail) {
@@ -898,13 +889,11 @@ function shuffleCopy(items) {
 function updateDemoMetrics() {
   const rows = [...document.querySelectorAll("#positions tr[data-symbol]")];
   const positionsValue = rows.reduce((sum, row) => sum + (parseMoney(row.children[4]?.textContent) || 0), 0);
-  const totalCostBasis = rows.reduce((sum, row) => {
-    const quantity = parseMoney(row.children[2]?.childNodes?.[0]?.textContent || row.children[2]?.textContent) || 0;
-    const avgCost = parseMoney(row.children[2]?.querySelector(".subvalue")?.textContent || "") || 0;
-    return sum + quantity * avgCost;
-  }, 0);
-  const dailyGain = positionsValue - totalCostBasis;
   const totalValue = positionsValue + (Number.isFinite(portfolioState.cash) ? portfolioState.cash : 0);
+  if (!Number.isFinite(portfolioState.openingTotalValue)) {
+    portfolioState.openingTotalValue = totalValue;
+  }
+  const dailyGain = totalValue - portfolioState.openingTotalValue;
 
   if (metricEls.positionValue) metricEls.positionValue.textContent = formatMoney(positionsValue);
   if (metricEls.cashBalance) metricEls.cashBalance.textContent = formatMoney(portfolioState.cash);
