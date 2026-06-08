@@ -588,13 +588,13 @@ function startTradeTape() {
       row,
       index,
       nextAt: performance.now() + index * 160 + Math.random() * 220,
-      cadence: 800 + index * 140 + Math.random() * 600,
+      cadence: 650 + index * 120 + Math.random() * 500,
     });
   });
   if (tradeTapeTimer) {
     window.clearInterval(tradeTapeTimer);
   }
-  tradeTapeTimer = window.setInterval(pulseTradeTape, 500);
+  tradeTapeTimer = window.setInterval(pulseTradeTape, 350);
   pulseTradeTape();
 }
 
@@ -602,13 +602,14 @@ function pulseTradeTape() {
   if (!tradeTape.length) return;
   const now = performance.now();
   const due = tradeTape.filter((item) => item.nextAt <= now);
-  const item = due.length
-    ? due.sort((a, b) => a.nextAt - b.nextAt)[0]
-    : [...tradeTape].sort((a, b) => a.nextAt - b.nextAt)[0];
-  if (!item) return;
-  simulateRowTick(item.row, item.index);
-  item.nextAt = now + item.cadence + Math.random() * 600;
-  item.cadence = 700 + Math.random() * 1100;
+  const queue = due.length
+    ? due.sort((a, b) => a.nextAt - b.nextAt)
+    : [...tradeTape].sort((a, b) => a.nextAt - b.nextAt).slice(0, 1);
+  queue.slice(0, 2).forEach((item) => {
+    simulateRowTick(item.row, item.index);
+    item.nextAt = now + item.cadence + Math.random() * 450;
+    item.cadence = 600 + Math.random() * 900;
+  });
 }
 
 function simulateRowTick(row, index) {

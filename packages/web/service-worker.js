@@ -1,4 +1,4 @@
-const CACHE_NAME = "portfolio-dashboard-v5";
+const CACHE_NAME = "portfolio-dashboard-v6";
 const ASSETS = [
   "/app/",
   "/app/demo",
