@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Portfolio Demo Template</title>
+    <meta name="theme-color" content="#0f766e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Portfolio Demo" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" data-i18n="eyebrow">Demo Template</p>
+          <h1 data-i18n="title">Portfolio Workspace</h1>
+        </div>
+        <div class="actions">
+          <label class="control">
+            <span data-i18n="language">Language</span>
+            <select id="demo-language">
+              <option value="en">English</option>
+              <option value="zh-Hans">简体中文</option>
+              <option value="zh-Hant">繁體中文</option>
+            </select>
+          </label>
+          <label class="control">
+            <span data-i18n="theme">Theme</span>
+            <select id="demo-theme">
+              <option value="system" data-i18n="themeSystem">System</option>
+              <option value="light" data-i18n="themeLight">Light</option>
+              <option value="dark" data-i18n="themeDark">Dark</option>
+            </select>
+          </label>
+          <button type="button" data-i18n="primaryAction">Primary Action</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="metrics" aria-label="Demo metrics">
+          <article>
+            <span data-i18n="totalValue">Total value</span>
+            <strong>$128,420.55</strong>
+          </article>
+          <article>
+            <span data-i18n="positionValue">Position value</span>
+            <strong>$116,880.10</strong>
+          </article>
+          <article>
+            <span data-i18n="cash">Cash</span>
+            <strong>$11,540.45</strong>
+          </article>
+          <article>
+            <span data-i18n="dailyGain">Daily gain</span>
+            <strong class="gain">+$1,284.35</strong>
+          </article>
+          <article>
+            <span data-i18n="risk">Risk</span>
+            <strong data-i18n="medium">Medium</strong>
+          </article>
+          <article>
+            <span data-i18n="income">Income</span>
+            <strong>$2,184.20</strong>
+          </article>
+        </section>
+
+        <section class="grid">
+          <div class="panel positions-panel">
+            <div class="panel-heading">
+              <h2 data-i18n="positions">Positions</h2>
+              <span data-i18n="mockData">Mock data</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="symbol">Symbol</th>
+                    <th data-i18n="weight">Weight</th>
+                    <th data-i18n="qtyAvg">Qty / Avg</th>
+                    <th data-i18n="live">Live</th>
+                    <th data-i18n="value">Value</th>
+                    <th data-i18n="pnl">P&L</th>
+                  </tr>
+                </thead>
+                <tbody id="positions">
+                  <tr data-symbol="XEI">
+                    <td>
+                      <span class="symbol">XEI</span>
+                      <span class="description" data-company="XEI">iShares S&P/TSX High Dividend ETF</span>
+                    </td>
+                    <td>31.4%</td>
+                    <td>
+                      1,032.50
+                      <span class="subvalue">@ $30.10</span>
+                    </td>
+                    <td>$39.05 <span class="gain">0.8%</span></td>
+                    <td>$40,318.63</td>
+                    <td class="gain">$9,251.20</td>
+                  </tr>
+                  <tr data-symbol="NVDA">
+                    <td>
+                      <span class="symbol">NVDA</span>
+                      <span class="description" data-company="NVDA">NVIDIA Corp</span>
+                    </td>
+                    <td>18.7%</td>
+                    <td>
+                      84
+                      <span class="subvalue">@ $159.20</span>
+                    </td>
+                    <td>$219.51 <span class="loss">-1.2%</span></td>
+                    <td>$18,438.84</td>
+                    <td class="gain">$5,066.04</td>
+                  </tr>
+                  <tr data-symbol="AAPL">
+                    <td>
+                      <span class="symbol">AAPL</span>
+                      <span class="description" data-company="AAPL">Apple Inc</span>
+                    </td>
+                    <td>12.1%</td>
+                    <td>
+                      48
+                      <span class="subvalue">@ $201.70</span>
+                    </td>
+                    <td>$304.99 <span class="gain">0.4%</span></td>
+                    <td>$14,639.52</td>
+                    <td class="gain">$4,957.92</td>
+                  </tr>
+                  <tr data-symbol="MSFT">
+                    <td>
+                      <span class="symbol">MSFT</span>
+                      <span class="description" data-company="MSFT">Microsoft Corp</span>
+                    </td>
+                    <td>10.8%</td>
+                    <td>
+                      31
+                      <span class="subvalue">@ $453.45</span>
+                    </td>
+                    <td>$419.09 <span class="loss">-0.6%</span></td>
+                    <td>$12,991.79</td>
+                    <td class="loss">-$1,065.16</td>
+                  </tr>
+                  <tr data-symbol="BRK B">
+                    <td>
+                      <span class="symbol">BRK B</span>
+                      <span class="description" data-company="BRK B">Berkshire Hathaway Class B</span>
+                    </td>
+                    <td>8.3%</td>
+                    <td>
+                      22
+                      <span class="subvalue">@ $513.97</span>
+                    </td>
+                    <td>$479.98 <span class="gain">0.1%</span></td>
+                    <td>$10,559.56</td>
+                    <td class="loss">-$747.78</td>
+                  </tr>
+                  <tr data-symbol="T 4.75 2055">
+                    <td>
+                      <span class="symbol">T 4.75 2055</span>
+                      <span class="description" data-company="T 4.75 2055">US Treasury Bond</span>
+                    </td>
+                    <td>7.5%</td>
+                    <td>
+                      10,000
+                      <span class="subvalue">@ $98.06</span>
+                    </td>
+                    <td>$94.50 <span class="loss">-0.2%</span></td>
+                    <td>$9,450.00</td>
+                    <td class="loss">-$356.30</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <aside class="side">
+            <section class="panel">
+              <div class="panel-heading">
+                <h2 data-i18n="research">Research</h2>
+              </div>
+              <div class="research-summary">
+                <div><strong data-i18n="aiPreview">AI research preview</strong> · <span data-i18n="mockModel">mock model</span></div>
+                <div>
+                  <span data-i18n="researchSummary">Portfolio risk is concentrated in dividend equity and AI semiconductor exposure.
+                    Rate-sensitive assets should be reviewed against bond-yield and oil-price moves.
+                    Keep cash drag visible before adding new positions.</span>
+                </div>
+                <div class="theme-list">
+                  <span class="badge">rates</span>
+                  <span class="badge">energy</span>
+                  <span class="badge">AI capex</span>
+                  <span class="badge">geopolitics</span>
+                </div>
+              </div>
+              <div class="stack">
+                <article class="item">
+                  <h3>XEI <span class="badge warn">CONCENTRATION_REVIEW</span></h3>
+                  <p data-i18n="xeiResearch">Dividend ETF exposure is high; review whether this is intentional income allocation or accidental concentration.</p>
+                </article>
+                <article class="item">
+                  <h3>NVDA <span class="badge">HOLD_MONITOR</span></h3>
+                  <p data-i18n="nvdaResearch">Momentum remains strong, but position should be stress-tested against AI capex or export-control headlines.</p>
+                </article>
+                <article class="item">
+                  <h3>MSFT <span class="badge warn">THESIS_CHECK</span></h3>
+                  <p data-i18n="msftResearch">Small drawdown versus cost basis; compare cloud and AI monetization news before adding exposure.</p>
+                </article>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h2 data-i18n="news">News</h2>
+              </div>
+              <div class="stack">
+                <article class="item">
+                  <h3 data-i18n="headlineRates">Fed officials signal patience as inflation data cools</h3>
+                  <p data-i18n="mockRates">Rates · Mock headline</p>
+                </article>
+                <article class="item">
+                  <h3 data-i18n="headlineEnergy">Oil prices rise as geopolitical tensions affect shipping routes</h3>
+                  <p data-i18n="mockEnergy">Energy · Mock headline</p>
+                </article>
+                <article class="item">
+                  <h3 data-i18n="headlineAi">AI infrastructure spending remains elevated across cloud providers</h3>
+                  <p data-i18n="mockTechnology">Technology · Mock headline</p>
+                </article>
+                <article class="item">
+                  <h3 data-i18n="headlineGold">Gold holds near highs as investors monitor currency volatility</h3>
+                  <p data-i18n="mockMacro">Macro · Mock headline</p>
+                </article>
+              </div>
+            </section>
+          </aside>
+        </section>
+
+        <section class="feature-grid">
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Risk Radar</h2>
+              <span class="badge warn">MEDIUM</span>
+            </div>
+            <div class="compact-list">
+              <div class="compact-row"><strong>Score:</strong> 58</div>
+              <div class="compact-row">Dividend ETF concentration is above target.</div>
+              <div class="compact-row"><strong>Currency</strong><div>USD 62% | CAD 38%</div></div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Scenarios</h2>
+            </div>
+            <div class="compact-list">
+              <div class="compact-row"><strong>AI selloff</strong><div>Watch NVDA, MSFT, AAPL.</div></div>
+              <div class="compact-row"><strong>Rate shock</strong><div>Watch bonds and dividend exposure.</div></div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Alerts</h2>
+            </div>
+            <div class="compact-list">
+              <div class="compact-row"><strong>XEI concentration</strong><div>Review target allocation.</div></div>
+              <div class="compact-row"><strong>MSFT below cost</strong><div>Check thesis before adding.</div></div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Daily Memo</h2>
+            </div>
+            <div class="compact-list">
+              <div class="compact-row">Risk is moderate. Review concentration, rates, and AI headline sensitivity before adding exposure.</div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Suggestion History</h2>
+            </div>
+            <div class="compact-list">
+              <div class="compact-row"><strong>09:30</strong><div>XEI: concentration review | NVDA: hold monitor</div></div>
+              <div class="compact-row"><strong>Yesterday</strong><div>MSFT: thesis check | Cash: deploy slowly</div></div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Tax / Accounts</h2>
+            </div>
+            <div class="compact-list">
+              <div class="compact-row"><strong>TFSA mock</strong><div>$72,430.20</div></div>
+              <div class="compact-row"><strong>Cash mock</strong><div>$55,990.35</div></div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+    <div id="detail-overlay" class="detail-overlay" hidden></div>
+    <aside id="detail-panel" class="detail-panel" aria-hidden="true">
+      <div class="detail-panel__frame">
+        <button id="detail-close" class="detail-close" type="button" aria-label="Close detail panel">×</button>
+        <div id="detail-loading" class="detail-loading" hidden>
+          <div class="detail-skeleton-row">
+            <div class="skeleton skeleton-line skeleton-title"></div>
+            <div class="skeleton skeleton-line skeleton-price"></div>
+          </div>
+        </div>
+        <div id="detail-error" class="detail-error" hidden></div>
+        <div id="detail-body" class="detail-body">
+          <header id="detail-header" class="detail-header"></header>
+          <section class="detail-section">
+            <div class="detail-section-head">
+              <h3 data-i18n="indicators">Indicators</h3>
+            </div>
+            <div id="detail-indicators" class="detail-indicators"></div>
+          </section>
+          <section id="detail-summary" class="detail-summary"></section>
+          <section id="detail-analyst" class="detail-analyst" hidden></section>
+        </div>
+      </div>
+    </aside>
+    <script src="./detail-panel.js?v=5"></script>
+    <script src="./demo.js?v=5"></script>
+    <script src="./pwa.js?v=5"></script>
+  </body>
+</html>

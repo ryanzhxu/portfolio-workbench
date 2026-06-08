@@ -1,0 +1,660 @@
+const translations = {
+  en: {
+    eyebrow: "Demo Template",
+    title: "Portfolio Workspace",
+    language: "Language",
+    theme: "Theme",
+    themeSystem: "System",
+    themeLight: "Light",
+    themeDark: "Dark",
+    primaryAction: "Primary Action",
+    totalValue: "Total value",
+    positionValue: "Position value",
+    cash: "Cash",
+    dailyGain: "Daily gain",
+    risk: "Risk",
+    medium: "Medium",
+    income: "Income",
+    positions: "Positions",
+    mockData: "Mock data",
+    symbol: "Symbol",
+    weight: "Weight",
+    qtyAvg: "Qty / Avg",
+    live: "Live",
+    value: "Value",
+    pnl: "P&L",
+    research: "Research",
+    aiPreview: "AI research preview",
+    mockModel: "mock model",
+    researchSummary:
+      "Portfolio risk is concentrated in dividend equity and AI semiconductor exposure. Rate-sensitive assets should be reviewed against bond-yield and oil-price moves. Keep cash drag visible before adding new positions.",
+    xeiResearch:
+      "Dividend ETF exposure is high; review whether this is intentional income allocation or accidental concentration.",
+    nvdaResearch:
+      "Momentum remains strong, but position should be stress-tested against AI capex or export-control headlines.",
+    msftResearch:
+      "Small drawdown versus cost basis; compare cloud and AI monetization news before adding exposure.",
+    news: "News",
+    headlineRates: "Fed officials signal patience as inflation data cools",
+    headlineEnergy: "Oil prices rise as geopolitical tensions affect shipping routes",
+    headlineAi: "AI infrastructure spending remains elevated across cloud providers",
+    headlineGold: "Gold holds near highs as investors monitor currency volatility",
+    mockRates: "Rates · Mock headline",
+    mockEnergy: "Energy · Mock headline",
+    mockTechnology: "Technology · Mock headline",
+    mockMacro: "Macro · Mock headline",
+    indicators: "Indicators",
+    detailCurrentPrice: "Current price",
+    detailUnrealizedPnl: "Unrealized P&L",
+    detailUnable: "Unable to load indicators",
+    detailRetry: "Retry",
+    detailNoIndicators: "No technical history available.",
+    detailAIAnalysis: "AI Analysis",
+    detailVoteBreakdown: "Vote breakdown",
+    detailDirection: "Direction",
+    detailConfidence: "Confidence",
+  },
+  "zh-Hans": {
+    eyebrow: "演示模板",
+    title: "投资组合工作台",
+    language: "语言",
+    theme: "主题",
+    themeSystem: "跟随系统",
+    themeLight: "浅色",
+    themeDark: "深色",
+    primaryAction: "主要操作",
+    totalValue: "总市值",
+    positionValue: "持仓市值",
+    cash: "现金",
+    dailyGain: "日内盈亏",
+    risk: "风险",
+    medium: "中等",
+    income: "收入",
+    positions: "持仓",
+    mockData: "模拟数据",
+    symbol: "代码",
+    weight: "权重",
+    qtyAvg: "数量 / 均价",
+    live: "实时",
+    value: "市值",
+    pnl: "盈亏",
+    research: "研究",
+    aiPreview: "AI 研究预览",
+    mockModel: "模拟模型",
+    researchSummary:
+      "组合风险集中在高股息股票和 AI 半导体敞口。对利率敏感的资产应结合债券收益率和油价变化复核。新增仓位前，应持续关注现金占用和流动性。",
+    xeiResearch: "高股息 ETF 敞口较高；复核这是有意的收入配置，还是无意形成的集中风险。",
+    nvdaResearch: "动量仍然较强，但应结合 AI 资本开支和出口管制新闻做压力测试。",
+    msftResearch: "相对成本有小幅回撤；加仓前比较云业务和 AI 变现进展。",
+    news: "新闻",
+    headlineRates: "通胀数据降温，美联储官员释放耐心信号",
+    headlineEnergy: "地缘紧张影响运输路线，油价上涨",
+    headlineAi: "云厂商 AI 基础设施投入保持高位",
+    headlineGold: "投资者关注汇率波动，黄金维持高位",
+    mockRates: "利率 · 模拟新闻",
+    mockEnergy: "能源 · 模拟新闻",
+    mockTechnology: "科技 · 模拟新闻",
+    mockMacro: "宏观 · 模拟新闻",
+    indicators: "指标",
+    detailCurrentPrice: "当前价格",
+    detailUnrealizedPnl: "未实现盈亏",
+    detailUnable: "无法加载指标",
+    detailRetry: "重试",
+    detailNoIndicators: "暂无可用技术历史。",
+    detailAIAnalysis: "AI 分析",
+    detailVoteBreakdown: "投票结果",
+    detailDirection: "方向",
+    detailConfidence: "置信度",
+  },
+  "zh-Hant": {
+    eyebrow: "示範模板",
+    title: "投資組合工作台",
+    language: "語言",
+    theme: "主題",
+    themeSystem: "跟隨系統",
+    themeLight: "淺色",
+    themeDark: "深色",
+    primaryAction: "主要操作",
+    totalValue: "總市值",
+    positionValue: "持倉市值",
+    cash: "現金",
+    dailyGain: "日內盈虧",
+    risk: "風險",
+    medium: "中等",
+    income: "收入",
+    positions: "持倉",
+    mockData: "模擬資料",
+    symbol: "代號",
+    weight: "權重",
+    qtyAvg: "數量 / 均價",
+    live: "即時",
+    value: "市值",
+    pnl: "盈虧",
+    research: "研究",
+    aiPreview: "AI 研究預覽",
+    mockModel: "模擬模型",
+    researchSummary:
+      "組合風險集中在高股息股票和 AI 半導體曝險。對利率敏感的資產應結合債券殖利率和油價變化複核。新增持倉前，應持續關注現金占用與流動性。",
+    xeiResearch: "高股息 ETF 曝險較高；複核這是有意的收入配置，還是無意形成的集中風險。",
+    nvdaResearch: "動能仍然較強，但應結合 AI 資本支出與出口管制新聞做壓力測試。",
+    msftResearch: "相對成本有小幅回撤；加倉前比較雲端業務與 AI 變現進展。",
+    news: "新聞",
+    headlineRates: "通膨數據降溫，聯準會官員釋放耐心信號",
+    headlineEnergy: "地緣緊張影響運輸路線，油價上漲",
+    headlineAi: "雲端廠商 AI 基礎設施投入維持高位",
+    headlineGold: "投資人關注匯率波動，黃金維持高位",
+    mockRates: "利率 · 模擬新聞",
+    mockEnergy: "能源 · 模擬新聞",
+    mockTechnology: "科技 · 模擬新聞",
+    mockMacro: "宏觀 · 模擬新聞",
+    indicators: "指標",
+    detailCurrentPrice: "現價",
+    detailUnrealizedPnl: "未實現盈虧",
+    detailUnable: "無法載入指標",
+    detailRetry: "重試",
+    detailNoIndicators: "暫無可用技術歷史。",
+    detailAIAnalysis: "AI 分析",
+    detailVoteBreakdown: "投票結果",
+    detailDirection: "方向",
+    detailConfidence: "信心",
+  },
+};
+
+const companyNames = {
+  "zh-Hans": {
+    XEI: "iShares 标普/多伦多高股息 ETF",
+    NVDA: "英伟达",
+    AAPL: "苹果公司",
+    MSFT: "微软",
+    "BRK B": "伯克希尔哈撒韦 B 类",
+    "T 4.75 2055": "美国国债 4.75% 2055",
+  },
+  "zh-Hant": {
+    XEI: "iShares 標普/多倫多高股息 ETF",
+    NVDA: "輝達",
+    AAPL: "蘋果公司",
+    MSFT: "微軟",
+    "BRK B": "波克夏海瑟威 B 類",
+    "T 4.75 2055": "美國國債 4.75% 2055",
+  },
+};
+
+const defaults = {
+  XEI: "iShares S&P/TSX High Dividend ETF",
+  NVDA: "NVIDIA Corp",
+  AAPL: "Apple Inc",
+  MSFT: "Microsoft Corp",
+  "BRK B": "Berkshire Hathaway Class B",
+  "T 4.75 2055": "US Treasury Bond",
+};
+
+function t(key) {
+  return translations[state.language]?.[key] || translations.en[key] || key;
+}
+
+function tone(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num === 0) return "";
+  return num > 0 ? "gain" : "loss";
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function escapeAttribute(value) {
+  return escapeHtml(value).replaceAll("`", "&#96;");
+}
+
+function formatMoney(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return "--";
+  const prefix = num < 0 ? "-" : "";
+  return `${prefix}$${Math.abs(num).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function parseMoney(value) {
+  const match = String(value ?? "").replace(/,/g, "").match(/-?\$?(-?\d+(?:\.\d+)?)/);
+  if (!match) return null;
+  const parsed = Number(match[1]);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function round(value, digits = 2) {
+  const factor = 10 ** digits;
+  return Math.round(value * factor) / factor;
+}
+
+function hashSeed(input) {
+  let hash = 2166136261;
+  for (let index = 0; index < input.length; index += 1) {
+    hash ^= input.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function createRng(seed) {
+  let stateValue = seed >>> 0;
+  return () => {
+    stateValue += 0x6D2B79F5;
+    let t = stateValue;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function normalizeText(value) {
+  return String(value ?? "").replace(/\s+/g, " ").trim();
+}
+
+function readSnapshot(symbol) {
+  const row = document.querySelector(`#positions tr[data-symbol="${escapeAttribute(symbol)}"]`);
+  if (!row) return null;
+  const cells = row.children;
+  const symbolText = normalizeText(cells[0]?.querySelector('.symbol')?.textContent || symbol);
+  const liveText = normalizeText(cells[3]?.textContent);
+  const valueText = normalizeText(cells[4]?.textContent);
+  const pnlText = normalizeText(cells[5]?.textContent);
+  const qtyText = normalizeText(cells[2]?.childNodes?.[0]?.textContent || cells[2]?.textContent);
+  const avgText = normalizeText(cells[2]?.querySelector('.subvalue')?.textContent || '');
+  return {
+    row,
+    symbol: symbolText || symbol,
+    price: parseMoney(liveText),
+    pct: (() => {
+      const match = liveText.match(/([+-]?\d+(?:\.\d+)?)%/);
+      return match ? Number(match[1]) : null;
+    })(),
+    quantity: parseMoney(qtyText),
+    avgCost: parseMoney(avgText),
+    value: parseMoney(valueText),
+    pnl: parseMoney(pnlText),
+    name: normalizeText(cells[0]?.querySelector('.description')?.textContent || ''),
+  };
+}
+
+function generateProxyStats(symbol, price, avgCost, pctMove) {
+  const seed = hashSeed(symbol);
+  const rng = createRng(seed);
+  const drift = clamp(((price - avgCost) / Math.max(avgCost, 1)) * 2 + (pctMove || 0) / 3 + (rng() - 0.5) * 0.4, -1, 1);
+  const volatility = 0.015 + Math.abs(drift) * 0.03 + rng() * 0.015;
+  const bias = clamp(50 + drift * 30 + (rng() - 0.5) * 8, 6, 94);
+  const macdHistogram = drift * 0.4 + (rng() - 0.5) * 0.12;
+  const ma50 = price * (1 - drift * 0.02 - volatility * 0.2);
+  const ma200 = price * (1 - drift * 0.05 - volatility * 0.4);
+  const support = price * (1 - volatility * 1.8);
+  const resistance = price * (1 + volatility * 1.8);
+  const bbUpper = price * (1 + volatility * 1.6);
+  const bbLower = price * (1 - volatility * 1.6);
+  const volumeRatio = clamp(0.75 + Math.abs(drift) * 0.9 + rng() * 0.35, 0.4, 2.8);
+  const weeklyRsi = clamp(bias + drift * 6, 5, 95);
+  return {
+    drift,
+    volatility,
+    technicals: {
+      rsi_14: round(bias, 1),
+      macd: {
+        macd_line: round(macdHistogram + 0.03, 2),
+        signal_line: round(macdHistogram - 0.02, 2),
+        histogram: round(macdHistogram, 2),
+      },
+      ma_50: round(ma50, 2),
+      ma_200: round(ma200, 2),
+      support: round(support, 2),
+      resistance: round(resistance, 2),
+      atr_14: round(price * volatility, 2),
+      bb_upper: round(bbUpper, 2),
+      bb_lower: round(bbLower, 2),
+      volume_ratio_90d: round(volumeRatio, 2),
+      rsi_weekly: round(weeklyRsi, 1),
+    },
+  };
+}
+
+function signalFrom(value, buy, sell) {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) return "HOLD";
+  const num = Number(value);
+  if (num < buy) return "BUY";
+  if (num > sell) return "SELL";
+  return "HOLD";
+}
+
+function buildSignalRowsFromStats(stats, price) {
+  const tech = stats.technicals;
+  const rows = [
+    {
+      indicator: "RSI",
+      value: tech.rsi_14.toFixed(1),
+      signal: signalFrom(tech.rsi_14, 40, 60),
+      note: tech.rsi_14 < 40 ? "Approaching oversold (14-day window)" : tech.rsi_14 > 60 ? "Momentum is stretched (14-day window)" : "Momentum is neutral (14-day window)",
+    },
+    {
+      indicator: "MACD",
+      value: tech.macd.histogram.toFixed(2),
+      signal: tech.macd.histogram > 0 ? "BUY" : tech.macd.histogram < 0 ? "SELL" : "HOLD",
+      note: tech.macd.histogram > 0 ? "Bullish momentum building" : tech.macd.histogram < 0 ? "Bearish cross, histogram narrowing" : "Momentum is balanced",
+    },
+    {
+      indicator: "MA 50/200",
+      value: tech.ma_50 > tech.ma_200 ? "Above" : tech.ma_50 < tech.ma_200 ? "Below" : "Flat",
+      signal: tech.ma_50 > tech.ma_200 ? "BUY" : tech.ma_50 < tech.ma_200 ? "SELL" : "HOLD",
+      note: tech.ma_50 > tech.ma_200 ? "Golden cross in effect" : tech.ma_50 < tech.ma_200 ? "Trend remains below long-term average" : "Moving averages are aligned",
+    },
+    {
+      indicator: "RSI (Weekly)",
+      value: tech.rsi_weekly.toFixed(1),
+      signal: signalFrom(tech.rsi_weekly, 45, 60),
+      note: tech.rsi_weekly < 45 ? "Long-term momentum is soft" : tech.rsi_weekly > 60 ? "Long-term momentum is stretched" : "Neutral long-term momentum",
+    },
+    {
+      indicator: "Bollinger Bands",
+      value: price < tech.bb_lower ? "Below band" : price > tech.bb_upper ? "Above band" : "Mid-band",
+      signal: price < tech.bb_lower ? "BUY" : price > tech.bb_upper ? "SELL" : "HOLD",
+      note: price < tech.bb_lower ? "Price below lower band" : price > tech.bb_upper ? "Price above upper band" : "Price between bands",
+    },
+    {
+      indicator: "Volume",
+      value: `${((tech.volume_ratio_90d - 1) * 100).toFixed(0)}%`,
+      signal: tech.volume_ratio_90d > 1.2 ? "BUY" : tech.volume_ratio_90d < 0.8 ? "SELL" : "HOLD",
+      note: tech.volume_ratio_90d > 1.2 ? "Above 90-day average" : tech.volume_ratio_90d < 0.8 ? "Below 90-day average" : "Around 90-day average",
+    },
+    {
+      indicator: "Support/Resistance",
+      value: `$${tech.support.toFixed(2)} / $${tech.resistance.toFixed(2)}`,
+      signal: price <= tech.support * 1.02 ? "BUY" : price >= tech.resistance * 0.98 ? "SELL" : "HOLD",
+      note: price <= tech.support * 1.02 ? "Price is near support" : price >= tech.resistance * 0.98 ? "Price is near resistance" : "Price is in the middle of the recent range",
+    },
+  ];
+  return rows;
+}
+
+function summarizeSignals(rows) {
+  const vote = { BUY: 0, HOLD: 0, SELL: 0 };
+  rows.forEach((row) => {
+    if (vote[row.signal] !== undefined) vote[row.signal] += 1;
+  });
+  const counts = Object.entries(vote).sort((a, b) => b[1] - a[1]);
+  const winner = counts[0];
+  const tied = counts.filter((entry) => entry[1] === winner[1]).length > 1;
+  return {
+    vote,
+    summary: tied ? "HOLD" : winner[0],
+  };
+}
+
+function getDisplayName(symbol) {
+  return companyNames[state.language]?.[symbol] || defaults[symbol] || symbol;
+}
+
+function buildDynamicDemoDetail(symbol) {
+  const snapshot = readSnapshot(symbol);
+  const fallbackPrice = demoDetailOverrides[symbol]?.current_price || demoDetail.current_price;
+  const price = snapshot?.price ?? fallbackPrice;
+  const avgCost = snapshot?.avgCost ?? demoDetail.position.avg_cost;
+  const quantity = snapshot?.quantity ?? demoDetail.position.quantity;
+  const pnl = snapshot?.pnl ?? quantity * (price - avgCost);
+  const pctMove = snapshot?.pct ?? ((price - avgCost) / Math.max(avgCost, 1)) * 100;
+  const stats = generateProxyStats(symbol, price, avgCost, pctMove);
+  const signals = buildSignalRowsFromStats(stats, price);
+  const vote = summarizeSignals(signals);
+  return {
+    symbol,
+    name: defaults[symbol] || demoDetail.name,
+    name_zh: getDisplayName(symbol),
+    current_price: round(price, 2),
+    position: {
+      quantity: round(quantity, 2),
+      avg_cost: round(avgCost, 2),
+      unrealized_pnl: round(pnl, 2),
+    },
+    technicals: stats.technicals,
+    signals,
+    signal_summary: vote.summary,
+    signal_vote: vote.vote,
+    analyst_recommendation: null,
+  };
+}
+
+const demoDetail = {
+  symbol: "NVDA",
+  name: "NVIDIA Corporation",
+  name_zh: "英伟达",
+  current_price: 135.2,
+  position: {
+    quantity: 50,
+    avg_cost: 112.4,
+    unrealized_pnl: 1140,
+  },
+  technicals: {
+    rsi_14: 42.1,
+    macd: {
+      macd_line: -0.32,
+      signal_line: -0.18,
+      histogram: -0.14,
+    },
+    ma_50: 131.5,
+    ma_200: 118.2,
+    support: 128,
+    resistance: 140,
+    atr_14: 4.21,
+    bb_upper: 143.5,
+    bb_lower: 126.9,
+    volume_ratio_90d: 1.35,
+    rsi_weekly: 51.2,
+  },
+  signals: [
+    { indicator: "RSI(14)", value: "42.1", signal: "BUY", note: "Approaching oversold" },
+    {
+      indicator: "MACD",
+      value: "-0.14",
+      signal: "SELL",
+      note: "Bearish cross, histogram narrowing",
+    },
+    {
+      indicator: "MA 50/200",
+      value: "Above",
+      signal: "BUY",
+      note: "Golden cross in effect",
+    },
+    {
+      indicator: "RSI Weekly",
+      value: "51.2",
+      signal: "HOLD",
+      note: "Neutral long-term momentum",
+    },
+    {
+      indicator: "Bollinger Bands",
+      value: "Mid-band",
+      signal: "HOLD",
+      note: "Price between bands",
+    },
+    {
+      indicator: "Volume",
+      value: "+35%",
+      signal: "BUY",
+      note: "Above 90-day average",
+    },
+    {
+      indicator: "Support/Resistance",
+      value: "$128.00 / $140.00",
+      signal: "HOLD",
+      note: "Price in mid-range",
+    },
+  ],
+  signal_summary: "HOLD",
+  signal_vote: { BUY: 3, HOLD: 3, SELL: 1 },
+  analyst_recommendation: null,
+};
+
+const demoDetailOverrides = {
+  XEI: { current_price: 39.05, position: { quantity: 1032.5, avg_cost: 30.1, unrealized_pnl: 9251.2 } },
+  NVDA: { current_price: 219.51, position: { quantity: 84, avg_cost: 159.2, unrealized_pnl: 5066.04 } },
+  AAPL: { current_price: 304.99, position: { quantity: 48, avg_cost: 201.7, unrealized_pnl: 4957.92 } },
+  MSFT: { current_price: 419.09, position: { quantity: 31, avg_cost: 453.45, unrealized_pnl: -1065.16 } },
+  "BRK B": { current_price: 479.98, position: { quantity: 22, avg_cost: 513.97, unrealized_pnl: -747.78 } },
+  "T 4.75 2055": { current_price: 94.5, position: { quantity: 10000, avg_cost: 98.06, unrealized_pnl: -356.3 } },
+};
+
+const language = document.querySelector("#demo-language");
+const theme = document.querySelector("#demo-theme");
+const state = {
+  language: localStorage.getItem("demoLanguage") || "en",
+  theme: localStorage.getItem("demoTheme") || "system",
+};
+const detailPanel = createDetailPanelController({
+  t,
+  loadDetail: async (symbol) => {
+    await new Promise((resolve) => window.setTimeout(resolve, 120));
+    return buildDynamicDemoDetail(symbol);
+  },
+  getDisplayName: (detail) => {
+    if (state.language === "zh-Hans" || state.language === "zh-Hant") {
+      return detail.name_zh || detail.name || detail.symbol;
+    }
+    return detail.name || detail.name_zh || detail.symbol;
+  },
+});
+
+language.value = state.language;
+theme.value = state.theme;
+applyLanguage();
+applyTheme();
+detailPanel.bind();
+markDemoRows();
+
+language.addEventListener("change", () => {
+  state.language = language.value;
+  localStorage.setItem("demoLanguage", state.language);
+  applyLanguage();
+});
+
+theme.addEventListener("change", () => {
+  state.theme = theme.value;
+  localStorage.setItem("demoTheme", state.theme);
+  applyTheme();
+});
+
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+startTradeTape();
+
+function applyLanguage() {
+  document.documentElement.lang = state.language;
+  document.querySelectorAll("[data-i18n]").forEach((node) => {
+    node.textContent = translations[state.language][node.dataset.i18n] || node.textContent;
+  });
+  document.querySelectorAll("[data-company]").forEach((node) => {
+    const symbol = node.dataset.company;
+    node.textContent = companyNames[state.language]?.[symbol] || defaults[symbol] || "";
+  });
+  detailPanel.refresh();
+}
+
+function applyTheme() {
+  const resolved =
+    state.theme === "system"
+      ? window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light"
+      : state.theme;
+  document.documentElement.dataset.theme = resolved;
+}
+
+function markDemoRows() {
+  document.querySelectorAll("#positions tr[data-symbol]").forEach((row) => {
+    row.tabIndex = 0;
+    row.setAttribute("role", "button");
+    row.setAttribute("aria-label", row.dataset.symbol || "");
+  });
+}
+
+const tradeTape = [];
+let tradeTapeTimer = null;
+
+function startTradeTape() {
+  tradeTape.length = 0;
+  document.querySelectorAll("tbody tr[data-symbol]").forEach((row, index) => {
+    tradeTape.push({
+      row,
+      index,
+      nextAt: performance.now() + index * 160 + Math.random() * 220,
+      cadence: 800 + index * 140 + Math.random() * 600,
+    });
+  });
+  if (tradeTapeTimer) {
+    window.clearInterval(tradeTapeTimer);
+  }
+  tradeTapeTimer = window.setInterval(pulseTradeTape, 500);
+  pulseTradeTape();
+}
+
+function pulseTradeTape() {
+  if (!tradeTape.length) return;
+  const now = performance.now();
+  const due = tradeTape.filter((item) => item.nextAt <= now);
+  const item = due.length
+    ? due.sort((a, b) => a.nextAt - b.nextAt)[0]
+    : [...tradeTape].sort((a, b) => a.nextAt - b.nextAt)[0];
+  if (!item) return;
+  simulateRowTick(item.row, item.index);
+  item.nextAt = now + item.cadence + Math.random() * 600;
+  item.cadence = 700 + Math.random() * 1100;
+}
+
+function simulateRowTick(row, index) {
+  const liveCell = row.children[3];
+  const valueCell = row.children[4];
+  const pnlCell = row.children[5];
+  if (!liveCell || !valueCell || !pnlCell) return;
+
+  const bias = [0.54, 0.47, 0.58, 0.44, 0.52, 0.42][index] ?? 0.5;
+  const direction = Math.random() < bias ? 1 : -1;
+  const pct = (Math.random() * 2.1 + 0.18).toFixed(2);
+  const current = numberFromMoney(liveCell.textContent, 100);
+  const next = Math.max(1, current * (1 + direction * Number(pct) / 100));
+  const value = numberFromMoney(valueCell.textContent, 1000);
+  const nextValue = value * (1 + direction * Number(pct) / 100);
+  const pnlValue = numberFromMoney(pnlCell.textContent, 0);
+  const nextPnl = pnlValue + direction * (Math.random() * 150 + 20);
+
+  row.classList.remove("row-gain", "row-loss");
+  void row.offsetWidth;
+  row.classList.add(direction > 0 ? "row-gain" : "row-loss");
+  liveCell.innerHTML = `$${formatNumber(next)} <span class="${direction > 0 ? "gain" : "loss"}">${direction > 0 ? "+" : "-"}${pct}%</span>`;
+  valueCell.textContent = `$${formatNumber(nextValue)}`;
+  pnlCell.textContent = `${nextPnl > 0 ? "+" : "-"}$${formatNumber(Math.abs(nextPnl))}`;
+  pnlCell.className = nextPnl > 0 ? "gain" : "loss";
+
+  const daily = document.querySelector("[data-i18n='dailyGain']")?.nextElementSibling;
+  if (daily) {
+    const dailyDirection = Math.random() > 0.45 ? 1 : -1;
+    const amount = formatNumber(Math.random() * 1800 + 120);
+    daily.textContent = `${dailyDirection > 0 ? "+" : "-"}$${amount}`;
+    daily.className = dailyDirection > 0 ? "gain" : "loss";
+  }
+
+  const symbol = row.dataset.symbol || "";
+  if (detailPanel.getCurrentSymbol && detailPanel.getCurrentSymbol() === symbol && detailPanel.updateCurrentDetail) {
+    detailPanel.updateCurrentDetail(buildDynamicDemoDetail(symbol));
+  }
+}
+
+function numberFromMoney(value, fallback) {
+  const match = String(value ?? "").match(/-?\$?([0-9,.]+)/);
+  if (!match) return fallback;
+  return Number(match[1].replace(/,/g, ""));
+}
+
+function formatNumber(value) {
+  return value.toLocaleString("en-US", { maximumFractionDigits: 2 });
+}

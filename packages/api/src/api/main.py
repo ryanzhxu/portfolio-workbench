@@ -1,0 +1,60 @@
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+
+from .routers import (
+    cash_transactions,
+    dashboard,
+    flex,
+    market,
+    news,
+    positions,
+    regtech,
+    suggestions,
+    trades,
+)
+
+app = FastAPI(
+    title="Finance API",
+    version="0.1.0",
+    description="Personal finance dashboard — IBKR data layer",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "http://localhost:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(flex.router, prefix="/flex", tags=["flex"])
+app.include_router(trades.router, prefix="/trades", tags=["trades"])
+app.include_router(positions.router, prefix="/positions", tags=["positions"])
+app.include_router(cash_transactions.router, prefix="/cash-transactions", tags=["cash"])
+app.include_router(market.router, prefix="/market", tags=["market"])
+app.include_router(news.router, prefix="/news", tags=["news"])
+app.include_router(suggestions.router, prefix="/suggestions", tags=["suggestions"])
+app.include_router(dashboard.router, prefix="/dashboard", tags=["dashboard"])
+app.include_router(regtech.router, prefix="/regtech", tags=["regtech"])
+
+
+@app.get("/health")
+async def health() -> dict:
+    return {"status": "ok"}
+
+
+@app.get("/")
+async def root() -> RedirectResponse:
+    return RedirectResponse(url="/app/")
+
+
+_web_dir = Path(__file__).resolve().parents[3] / "web"
+if _web_dir.exists():
+    @app.get("/app/demo", include_in_schema=False)
+    async def demo_page() -> FileResponse:
+        return FileResponse(_web_dir / "demo.html")
+
+    app.mount("/app", StaticFiles(directory=_web_dir, html=True), name="web")

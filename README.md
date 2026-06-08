@@ -1,0 +1,121 @@
+# portfolio-workbench
+
+Personal finance monorepo — IBKR Flex data pipeline, storage, and API.
+
+## Packages
+
+| Package | Purpose |
+|---------|---------|
+| `core`  | Shared Pydantic models (`Trade`, `OpenPosition`, `CashTransaction`, etc.) |
+| `ibkr`  | Flex Web Service client + XML parser |
+| `db`    | SQLAlchemy ORM + SQLite (Postgres-ready) + upsert helpers |
+| `shared` | Provider-neutral LLM wrapper, free quote fetcher, RSS news, suggestions, RegTech demo helpers |
+| `api`   | FastAPI service (ingest trigger, trades, positions endpoints) |
+| `web`   | Static dashboard served by the FastAPI app at `/app/` |
+
+## Setup
+
+### 1. Install uv
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+### 2. Install workspace
+```bash
+cd portfolio-workbench
+uv sync
+```
+
+### 3. Configure credentials
+```bash
+cp .env.example .env
+# Edit .env with your IBKR_FLEX_TOKEN and IBKR_FLEX_QUERY_ID
+```
+
+## IBKR Flex Query Setup
+
+You need to create a Flex Query in IBKR Account Management before running ingests.
+
+### Step 1 — Generate a Flex Web Service token
+1. Log into IBKR Account Management
+2. Go to **Settings → Flex Web Service**
+3. Click **Generate Token** → copy and save it to `IBKR_FLEX_TOKEN` in `.env`
+
+### Step 2 — Create a Flex Query
+1. Go to **Reports → Flex Queries → Create**
+2. Name it anything (e.g. "Full Activity")
+3. Select **Activity Flex Query**
+4. Under sections, enable **all** of:
+   - Trades
+   - Open Positions
+   - Cash Transactions
+   - Cash Report (by currency)
+   - Corporate Actions
+5. Set date range: **Last 365 Days** (or custom)
+6. Format: **XML**
+7. Save → note the **Query ID** → copy to `IBKR_FLEX_QUERY_ID` in `.env`
+
+## Running
+
+### CLI ingest (no API server needed)
+```bash
+# Live pull from IBKR
+uv run python scripts/ingest_flex.py
+
+# Parse a locally saved XML file
+uv run python scripts/ingest_flex.py --xml-file data/some_flex.xml
+```
+
+### API server
+```bash
+uv run python -m uvicorn api.main:app --reload --port 8000
+```
+
+Dashboard: http://localhost:8000/app/
+
+Endpoints:
+- `POST /flex/ingest` — trigger background ingest
+- `GET  /flex/status` — poll ingest run status
+- `GET  /dashboard/overview` — portfolio summary, quotes, news, suggestions
+- `GET  /market/quotes` — free Yahoo chart quotes for current positions or `?symbols=AAPL,MSFT`
+- `GET  /news/` — RSS headlines for current positions plus macro feeds
+- `GET  /suggestions/trades` — rule-based trade review suggestions, optionally AI-enriched
+- `GET  /trades/` — list trades (filter by symbol, date range)
+- `GET  /trades/pnl-summary` — realized PnL by symbol
+- `GET  /positions/` — latest open positions
+- `GET  /positions/summary` — NAV + unrealized PnL summary
+- `GET  /cash-transactions/` — dividends, interest, tax rows
+- `POST /regtech/screen` — demo entity screening using the shared RegTech helpers
+
+## Optional AI Provider
+
+Trade suggestions work without a model. To enrich them with a provider, set:
+
+```bash
+AI_PROVIDER=anthropic        # or openai / openai_compatible
+AI_API_KEY=...
+AI_MODEL=...
+AI_BASE_URL=...              # optional for compatible providers
+```
+
+The wrapper lives in `packages/shared/src/shared/llm_client.py` so both this
+dashboard and the future RegTech demo can switch providers through `.env`.
+
+### Tests
+```bash
+uv run python -m pytest
+```
+
+## Database
+
+Default: `data/finance.db` (SQLite, auto-created on first run).
+
+To use Postgres:
+```bash
+# In .env:
+DB_URL=postgresql://user:pass@localhost:5432/finance
+```
+
+Tables: `trades`, `open_positions`, `cash_transactions`, `cash_report`, `corporate_actions`
+
+All upserts are idempotent — safe to re-run the same Flex report.

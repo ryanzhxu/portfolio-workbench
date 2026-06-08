@@ -1,0 +1,24 @@
+<FlexQueryResponse queryName="Sample" type="AF" whenGenerated="20260521;120000">
+  <FlexStatements count="1">
+    <FlexStatement accountId="U1234567" fromDate="20260501" toDate="20260521" period="Sample" whenGenerated="20260521;120000">
+      <Trades>
+        <Trade tradeID="T1" accountId="U1234567" symbol="AAPL" description="APPLE INC" assetCategory="STK" currency="USD" tradeDate="20260510" settleDate="20260512" buySell="BUY" quantity="10" tradePrice="180.00" tradeMoney="-1800.00" proceeds="-1801.00" ibCommission="-1.00" taxes="0" fifoPnlRealized="0" ibOrderID="O1" exchange="NASDAQ" multiplier="1" levelOfDetail="EXECUTION" />
+        <Trade tradeID="T_ORDER" accountId="U1234567" symbol="AAPL" description="APPLE INC" assetCategory="STK" currency="USD" tradeDate="20260510" buySell="BUY" quantity="10" tradePrice="180.00" tradeMoney="-1800.00" proceeds="-1801.00" ibCommission="-1.00" taxes="0" fifoPnlRealized="0" multiplier="1" levelOfDetail="ORDER" />
+      </Trades>
+      <OpenPositions>
+        <OpenPosition accountId="U1234567" symbol="AAPL" description="APPLE INC" assetCategory="STK" currency="USD" reportDate="20260521" position="10" markPrice="190.00" positionValue="1900.00" averageCost="180.00" unrealizedPnl="100.00" realizedPnl="0" levelOfDetail="LOT" />
+        <OpenPosition accountId="U1234567" symbol="SUMMARY" description="Summary" assetCategory="STK" currency="USD" reportDate="20260521" position="10" markPrice="190.00" positionValue="1900.00" averageCost="180.00" unrealizedPnl="100.00" realizedPnl="0" levelOfDetail="SUMMARY" />
+      </OpenPositions>
+      <CashTransactions>
+        <CashTransaction accountId="U1234567" currency="USD" dateTime="20260515;000000" amount="12.50" type="Dividends" description="AAPL dividend" symbol="AAPL" transactionID="C1" />
+      </CashTransactions>
+      <CashReport>
+        <CashReportCurrency accountId="U1234567" currency="USD" toDate="20260521" startingCash="10000.00" endingCash="8200.00" securities="-1800.00" commissions="-1.00" dividends="12.50" brokerInterest="0" depositsWithdrawals="0" levelOfDetail="Currency" />
+        <CashReportCurrency accountId="U1234567" currency="BASE" toDate="20260521" startingCash="10000.00" endingCash="8200.00" securities="-1800.00" commissions="-1.00" dividends="12.50" brokerInterest="0" depositsWithdrawals="0" levelOfDetail="BaseCurrency" />
+      </CashReport>
+      <CorporateActions>
+        <CorporateAction accountId="U1234567" symbol="AAPL" description="Sample action" currency="USD" reportDate="20260520" quantity="0" proceeds="0" value="0" type="INFO" transactionID="CA1" />
+      </CorporateActions>
+    </FlexStatement>
+  </FlexStatements>
+</FlexQueryResponse>

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Portfolio Dashboard</title>
+    <meta name="theme-color" content="#0f766e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Portfolio" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" data-i18n="eyebrow">IBKR Portfolio</p>
+          <h1 data-i18n="dashboard">Dashboard</h1>
+        </div>
+        <div class="actions">
+          <label class="control">
+            <span data-i18n="language">Language</span>
+            <select id="language">
+              <option value="en">English</option>
+              <option value="zh-Hans">简体中文</option>
+              <option value="zh-Hant">繁體中文</option>
+            </select>
+          </label>
+          <label class="control">
+            <span data-i18n="theme">Theme</span>
+            <select id="theme">
+              <option value="system" data-i18n="themeSystem">System</option>
+              <option value="light" data-i18n="themeLight">Light</option>
+              <option value="dark" data-i18n="themeDark">Dark</option>
+            </select>
+          </label>
+          <label class="control">
+            <span data-i18n="autoRefresh">Auto refresh</span>
+            <select id="refresh-interval">
+              <option value="0" data-i18n="refreshOff">Off</option>
+              <option value="30000" data-i18n="refresh30s">30s</option>
+              <option value="60000" data-i18n="refresh60s">60s</option>
+              <option value="300000" data-i18n="refresh5m">5m</option>
+            </select>
+          </label>
+          <span id="status" class="status" data-i18n="loading">Loading</span>
+          <button id="refresh" type="button" data-i18n="refresh">Refresh</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="metrics" aria-label="Portfolio metrics">
+          <article>
+            <span data-i18n="totalValue">Total value</span>
+            <strong id="total-value">--</strong>
+          </article>
+          <article>
+            <span data-i18n="positionValue">Position value</span>
+            <strong id="position-value">--</strong>
+          </article>
+          <article>
+            <span data-i18n="cashBalance">Cash</span>
+            <strong id="cash-balance">--</strong>
+          </article>
+          <article>
+            <span data-i18n="dailyGain">Daily gain</span>
+            <strong id="daily-gain">--</strong>
+          </article>
+          <article>
+            <span data-i18n="unrealizedPnl">Unrealized P&L</span>
+            <strong id="unrealized-pnl">--</strong>
+          </article>
+          <article>
+            <span data-i18n="realizedPnl">Realized P&L</span>
+            <strong id="realized-pnl">--</strong>
+          </article>
+          <article>
+            <span data-i18n="dividends">Dividends</span>
+            <strong id="dividends">--</strong>
+          </article>
+        </section>
+
+        <section class="grid">
+          <div class="panel positions-panel">
+            <div class="panel-heading">
+              <h2 data-i18n="positions">Positions</h2>
+              <span id="report-date">--</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="symbol">Symbol</th>
+                    <th data-i18n="weight">Weight</th>
+                    <th data-i18n="qtyAvg">Qty / Avg</th>
+                    <th data-i18n="live">Live</th>
+                    <th data-i18n="value">Value</th>
+                    <th data-i18n="pnl">P&L</th>
+                  </tr>
+                </thead>
+                <tbody id="positions"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <aside class="side">
+            <section class="panel">
+              <div class="panel-heading">
+                <h2 data-i18n="research">Research</h2>
+              </div>
+              <div id="research" class="research-summary"></div>
+              <div id="suggestions" class="stack"></div>
+              <p id="disclaimer" class="fineprint"></p>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h2 data-i18n="news">News</h2>
+              </div>
+              <div id="news" class="stack"></div>
+            </section>
+          </aside>
+        </section>
+
+        <section class="feature-grid">
+          <section class="panel">
+            <div class="panel-heading">
+              <h2 data-i18n="riskRadar">Risk Radar</h2>
+              <span id="risk-level">--</span>
+            </div>
+            <div id="risk-radar" class="compact-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <h2 data-i18n="scenarios">Scenarios</h2>
+            </div>
+            <div id="scenarios" class="compact-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <h2 data-i18n="alerts">Alerts</h2>
+            </div>
+            <div id="alerts" class="compact-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <h2 data-i18n="dailyMemo">Daily Memo</h2>
+            </div>
+            <div id="daily-memo" class="compact-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <h2 data-i18n="suggestionHistory">Suggestion History</h2>
+            </div>
+            <div id="suggestion-history" class="compact-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <h2 data-i18n="taxView">Tax / Accounts</h2>
+            </div>
+            <div id="tax-view" class="compact-list"></div>
+          </section>
+        </section>
+
+        <section class="panel regtech-panel">
+          <div class="panel-heading">
+            <h2 data-i18n="regtechDemo">RegTech Demo</h2>
+            <span id="regtech-risk">--</span>
+          </div>
+          <form id="regtech-form" class="regtech-form">
+            <input
+              id="entity-name"
+              name="entity"
+              type="text"
+              value="Northstar Maritime Holdings"
+              aria-label="Entity name"
+            />
+            <input
+              id="jurisdiction"
+              name="jurisdiction"
+              type="text"
+              value="CA"
+              maxlength="2"
+              aria-label="Jurisdiction"
+            />
+            <button type="submit" data-i18n="screen">Screen</button>
+          </form>
+          <div id="regtech-result" class="regtech-result"></div>
+        </section>
+      </main>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="detail-overlay" class="detail-overlay" hidden></div>
+    <aside id="detail-panel" class="detail-panel" aria-hidden="true">
+      <div class="detail-panel__frame">
+        <button id="detail-close" class="detail-close" type="button" aria-label="Close detail panel">×</button>
+        <div id="detail-loading" class="detail-loading" hidden>
+          <div class="detail-skeleton-row">
+            <div class="skeleton skeleton-line skeleton-title"></div>
+            <div class="skeleton skeleton-line skeleton-price"></div>
+          </div>
+        </div>
+        <div id="detail-error" class="detail-error" hidden></div>
+        <div id="detail-body" class="detail-body">
+          <header id="detail-header" class="detail-header"></header>
+          <section class="detail-section">
+            <div class="detail-section-head">
+              <h3 data-i18n="indicators">Indicators</h3>
+            </div>
+            <div id="detail-indicators" class="detail-indicators"></div>
+          </section>
+          <section id="detail-summary" class="detail-summary"></section>
+          <section id="detail-analyst" class="detail-analyst" hidden></section>
+        </div>
+      </div>
+    </aside>
+    <script src="./detail-panel.js?v=5"></script>
+    <script src="./app.js?v=5"></script>
+    <script src="./pwa.js?v=5"></script>
+  </body>
+</html>

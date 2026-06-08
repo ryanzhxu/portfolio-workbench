@@ -1,0 +1,10 @@
+services:
+  - type: web
+    runtime: static
+    name: finance-demo
+    rootDir: packages/web
+    buildCommand: sh build_site.sh
+    staticPublishPath: ./dist
+    envVars:
+      - key: DEPLOY_DEMO_ONLY
+        value: "true"
