@@ -607,6 +607,7 @@ const portfolioState = {
   cash: parseMoney(metricEls.cashBalance?.textContent) || 0,
   income: parseMoney(metricEls.income?.textContent) || 0,
   openingTotalValue: null,
+  dailySwing: 0,
 };
 const detailPanel = createDetailPanelController({
   t,
@@ -802,20 +803,20 @@ function startTradeTape() {
   tradeTape.length = 0;
   document.querySelectorAll("tbody tr[data-symbol]").forEach((row, index) => {
     const biasSeed = hashSeed(row.dataset.symbol || String(index));
-    const bias = clamp(0.49 + (biasSeed % 9) / 100 - 0.04, 0.42, 0.58);
+    const bias = clamp(0.5 + (biasSeed % 5) / 200 - 0.01, 0.46, 0.54);
     tradeTape.push({
       row,
       index,
       bias,
-      nextAt: performance.now() + 1200 + Math.random() * 4200,
-      cadence: 3500 + Math.random() * 6500,
+      nextAt: performance.now() + 2500 + Math.random() * 8500,
+      cadence: 7000 + Math.random() * 12000,
       lastTickAt: 0,
     });
   });
   if (tradeTapeTimer) {
     window.clearInterval(tradeTapeTimer);
   }
-  tradeTapeTimer = window.setInterval(pulseTradeTape, 1000);
+  tradeTapeTimer = window.setInterval(pulseTradeTape, 1500);
   recalculateWeights();
   pulseTradeTape();
 }
@@ -824,13 +825,13 @@ function pulseTradeTape() {
   if (!tradeTape.length) return;
   const now = performance.now();
   const due = tradeTape.filter((item) => item.nextAt <= now);
-  const pool = due.length ? shuffleCopy(due) : Math.random() < 0.25 ? shuffleCopy(tradeTape).slice(0, 1) : [];
-  const maxMoves = pool.length ? Math.min(pool.length, Math.random() < 0.82 ? 1 : 2) : 0;
+  const pool = due.length ? shuffleCopy(due) : Math.random() < 0.18 ? shuffleCopy(tradeTape).slice(0, 1) : [];
+  const maxMoves = pool.length ? Math.min(pool.length, Math.random() < 0.9 ? 1 : 2) : 0;
   pool.slice(0, maxMoves).forEach((item) => {
     simulateRowTick(item.row, item.index);
     item.lastTickAt = now;
-    item.nextAt = now + item.cadence * (0.85 + Math.random() * 0.45);
-    item.cadence = 3500 + Math.random() * 6500;
+    item.nextAt = now + item.cadence * (0.95 + Math.random() * 0.25);
+    item.cadence = 7000 + Math.random() * 12000;
   });
 }
 
@@ -842,7 +843,7 @@ function simulateRowTick(row, index) {
 
   const snapshot = getRowSnapshotData(row);
   const direction = Math.random() < ((tradeTape[index]?.bias ?? 0.5)) ? 1 : -1;
-  const volatility = Math.random() < 0.08 ? Math.random() * 0.12 + 0.04 : Math.random() * 0.06 + 0.01;
+  const volatility = Math.random() < 0.08 ? Math.random() * 0.05 + 0.015 : Math.random() * 0.025 + 0.004;
   const pct = volatility.toFixed(2);
   const current = numberFromMoney(liveCell.textContent, 100);
   const next = Math.max(1, current * (1 + direction * Number(pct) / 100));
@@ -893,7 +894,10 @@ function updateDemoMetrics() {
   if (!Number.isFinite(portfolioState.openingTotalValue)) {
     portfolioState.openingTotalValue = totalValue;
   }
-  const dailyGain = totalValue - portfolioState.openingTotalValue;
+  const rawDailyGain = totalValue - portfolioState.openingTotalValue;
+  const dailyCap = Math.max(250, totalValue * 0.01);
+  const dailyGain = clamp(rawDailyGain, -dailyCap, dailyCap);
+  portfolioState.dailySwing = dailyGain;
 
   if (metricEls.positionValue) metricEls.positionValue.textContent = formatMoney(positionsValue);
   if (metricEls.cashBalance) metricEls.cashBalance.textContent = formatMoney(portfolioState.cash);
