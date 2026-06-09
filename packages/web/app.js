@@ -35,7 +35,8 @@ const els = {
 const translations = {
   en: {
     eyebrow: "IBKR Portfolio",
-    dashboard: "Dashboard",
+  dashboard: "Dashboard",
+    liveDashboard: "Live Dashboard",
     language: "Language",
     theme: "Theme",
     themeSystem: "System",
@@ -105,7 +106,8 @@ const translations = {
   },
   "zh-Hans": {
     eyebrow: "IBKR 投资组合",
-    dashboard: "仪表盘",
+  dashboard: "仪表盘",
+    liveDashboard: "实时仪表盘",
     language: "语言",
     theme: "主题",
     themeSystem: "跟随系统",
@@ -175,7 +177,8 @@ const translations = {
   },
   "zh-Hant": {
     eyebrow: "IBKR 投資組合",
-    dashboard: "儀表板",
+  dashboard: "儀表板",
+    liveDashboard: "即時儀表板",
     language: "語言",
     theme: "主題",
     themeSystem: "跟隨系統",
@@ -249,8 +252,9 @@ let state = {
   data: null,
   language: localStorage.getItem("language") || "en",
   theme: localStorage.getItem("theme") || "system",
-  refreshInterval: Number(localStorage.getItem("refreshInterval") || "60000"),
+  refreshInterval: Number(localStorage.getItem("refreshInterval") || (window.location.pathname.includes("/live") ? "30000" : "60000")),
 };
+const isLivePage = window.location.pathname.includes("/live");
 let isLoading = false;
 let autoRefreshTimer = null;
 const detailPanel = createDetailPanelController({
@@ -317,6 +321,13 @@ els.theme.value = state.theme;
 els.refreshInterval.value = String(state.refreshInterval);
 applyTheme();
 applyLanguage();
+if (isLivePage) {
+  document.title = t("liveDashboard");
+  const heading = document.querySelector("h1[data-i18n='dashboard']");
+  if (heading) {
+    heading.textContent = t("liveDashboard");
+  }
+}
 scheduleAutoRefresh();
 
 els.refresh.addEventListener("click", () => loadDashboard({ notify: true }));
@@ -664,6 +675,13 @@ function applyLanguage() {
       node.textContent = translations[state.language][key];
     }
   });
+  if (isLivePage) {
+    document.title = t("liveDashboard");
+    const heading = document.querySelector("h1[data-i18n='dashboard']");
+    if (heading) {
+      heading.textContent = t("liveDashboard");
+    }
+  }
 }
 
 function applyTheme() {

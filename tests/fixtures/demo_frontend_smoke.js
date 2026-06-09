@@ -489,11 +489,11 @@ const localStorage = {
 
 const searchResponses = new Map([
   ["AA", [
-    { symbol: "AAPL", name: "Apple Inc." },
-    { symbol: "AAB", name: "Advance Auto Parts, Inc." },
+    { symbol: "AAPL", name: "Apple Inc.", price: 312.34 },
+    { symbol: "AAB", name: "Advance Auto Parts, Inc.", price: 63.12 },
   ]],
   ["AAPL", [
-    { symbol: "AAPL", name: "Apple Inc." },
+    { symbol: "AAPL", name: "Apple Inc.", price: 312.34 },
   ]],
 ]);
 
@@ -508,12 +508,6 @@ async function fetchStub(url) {
   }
   if (parsed.pathname === "/market/quotes") {
     const symbols = (parsed.searchParams.get("symbols") || "").toUpperCase();
-    if (symbols === "AAPL") {
-      return {
-        ok: true,
-        json: async () => [{ symbol: "AAPL", price: 312.34 }],
-      };
-    }
     return { ok: true, json: async () => [] };
   }
   return { ok: false, status: 404, json: async () => ({}) };

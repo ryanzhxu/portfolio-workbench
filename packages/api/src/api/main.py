@@ -53,6 +53,10 @@ async def root() -> RedirectResponse:
 
 _web_dir = Path(__file__).resolve().parents[3] / "web"
 if _web_dir.exists():
+    @app.get("/app/live", include_in_schema=False)
+    async def live_page() -> FileResponse:
+        return FileResponse(_web_dir / "index.html")
+
     @app.get("/app/demo", include_in_schema=False)
     async def demo_page() -> FileResponse:
         return FileResponse(_web_dir / "demo.html")

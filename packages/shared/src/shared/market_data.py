@@ -35,6 +35,11 @@ class SymbolMatch(BaseModel):
     name: str | None = None
     exchange: str | None = None
     quote_type: str | None = None
+    price: Decimal | None = None
+    change: Decimal | None = None
+    change_percent: Decimal | None = None
+    currency: str | None = None
+    market_state: str | None = None
     source: str = "yahoo_search"
 
 
@@ -60,6 +65,7 @@ def _fetch_yahoo_quote_sync(symbol: str, timeout_seconds: float) -> Quote:
     now = datetime.now(timezone.utc)
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
     params = {"range": "1d", "interval": "1m"}
+    chart_error: Exception | None = None
     try:
         data = _request_json(url, params=params, headers=YAHOO_HEADERS, timeout_seconds=timeout_seconds)
         result = data["chart"]["result"][0]
@@ -82,10 +88,51 @@ def _fetch_yahoo_quote_sync(symbol: str, timeout_seconds: float) -> Quote:
             as_of=now,
         )
     except Exception as exc:
-        fallback = _fetch_stooq_quote_sync(symbol, timeout_seconds)
-        if fallback.error is None:
-            return fallback
-        return Quote(symbol=symbol, as_of=now, error=f"{exc}; fallback: {fallback.error}")
+        chart_error = exc
+
+    fallback = _fetch_yahoo_quote_fallback_sync(symbol, timeout_seconds)
+    if fallback.price is not None and fallback.error is None:
+        return fallback
+
+    stooq_fallback = _fetch_stooq_quote_sync(symbol, timeout_seconds)
+    if stooq_fallback.error is None:
+        return stooq_fallback
+
+    error_parts = [str(chart_error)] if chart_error is not None else []
+    if fallback.error:
+        error_parts.append(f"quote: {fallback.error}")
+    if stooq_fallback.error:
+        error_parts.append(f"fallback: {stooq_fallback.error}")
+    return Quote(symbol=symbol, as_of=now, error="; ".join(part for part in error_parts if part))
+
+
+def _fetch_yahoo_quote_fallback_sync(symbol: str, timeout_seconds: float) -> Quote:
+    now = datetime.now(timezone.utc)
+    url = "https://query1.finance.yahoo.com/v7/finance/quote"
+    params = {"symbols": symbol}
+    try:
+        data = _request_json(url, params=params, headers=YAHOO_HEADERS, timeout_seconds=timeout_seconds)
+        result = (data.get("quoteResponse") or {}).get("result") or []
+        if not result:
+            raise ValueError("No quote data returned")
+        item = result[0]
+        price = _decimal(item.get("regularMarketPrice"))
+        previous_close = _decimal(item.get("regularMarketPreviousClose"))
+        change = _decimal(item.get("regularMarketChange"))
+        change_percent = _decimal(item.get("regularMarketChangePercent"))
+        return Quote(
+            symbol=symbol,
+            price=price,
+            previous_close=previous_close,
+            change=change,
+            change_percent=change_percent,
+            currency=item.get("currency"),
+            market_state=item.get("marketState"),
+            source="yahoo_quote",
+            as_of=now,
+        )
+    except Exception as exc:
+        return Quote(symbol=symbol, source="yahoo_quote", as_of=now, error=str(exc))
 
 
 def _fetch_stooq_quote_sync(symbol: str, timeout_seconds: float) -> Quote:
@@ -117,10 +164,10 @@ def _fetch_yahoo_search_sync(query: str, limit: int, timeout_seconds: float) -> 
     url = "https://query2.finance.yahoo.com/v1/finance/search"
     params = {
         "q": query,
-        "quotesCount": max(1, min(limit, 20)),
+        "quotesCount": max(1, min(max(limit, 20), 20)),
         "newsCount": 0,
         "listsCount": 0,
-        "enableFuzzyQuery": "false",
+        "enableFuzzyQuery": "true",
     }
     try:
         data = _request_json(url, params=params, headers=YAHOO_HEADERS, timeout_seconds=timeout_seconds)
@@ -139,6 +186,11 @@ def _fetch_yahoo_search_sync(query: str, limit: int, timeout_seconds: float) -> 
                     name=name,
                     exchange=exchange,
                     quote_type=quote_type,
+                    price=_decimal(item.get("regularMarketPrice")),
+                    change=_decimal(item.get("regularMarketChange")),
+                    change_percent=_decimal(item.get("regularMarketChangePercent")),
+                    currency=item.get("currency"),
+                    market_state=item.get("marketState"),
                 )
             )
         query_upper = query.strip().upper()

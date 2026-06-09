@@ -621,18 +621,32 @@ addForm?.addEventListener("submit", async (event) => {
   if (!symbol || !Number.isFinite(quantity) || !Number.isFinite(avgCost)) {
     return;
   }
-  const currentPrice = await fetchLatestPrice(symbol);
+  const match = (await fetchSymbolMatch(symbol)) || findLocalSymbolMatch(symbol);
+  let currentPrice = await fetchLatestPrice(symbol);
+  if (!Number.isFinite(currentPrice) || currentPrice <= 0) {
+    const fallbackPrice = Number(match?.price);
+    if (Number.isFinite(fallbackPrice) && fallbackPrice > 0) {
+      currentPrice = fallbackPrice;
+    }
+  }
   if (!Number.isFinite(currentPrice) || currentPrice <= 0) {
     showToast(t("stockFetchFailed"), { error: true });
     return;
   }
-  const match = (await fetchSymbolMatch(symbol)) || findLocalSymbolMatch(symbol);
   if (match?.name) {
-    symbolNameCache.set(symbol, match.name);
+    symbolNameCache.set(symbol, {
+      name: match.name,
+      price: Number(match.price),
+      change: Number(match.change),
+      change_percent: Number(match.change_percent),
+      currency: match.currency || null,
+      market_state: match.market_state || null,
+    });
   } else if (!symbolNameCache.has(symbol) && Number.isFinite(currentPrice) && currentPrice > 0) {
-    symbolNameCache.set(symbol, symbol);
+    symbolNameCache.set(symbol, { name: symbol, price: currentPrice });
   }
-  const name = normalizeText(match?.name || symbolNameCache.get(symbol) || symbol) || symbol;
+  const cached = symbolNameCache.get(symbol);
+  const name = normalizeText(match?.name || cached?.name || cached || symbol) || symbol;
   const stock = {
     symbol,
     name,
@@ -981,7 +995,7 @@ function hideSymbolSuggestions() {
 
 async function searchSymbolMatches(query) {
   try {
-    const response = await fetch(`/market/search?query=${encodeURIComponent(query)}&limit=8`, {
+    const response = await fetch(`/market/search?query=${encodeURIComponent(query)}&limit=20`, {
       headers: { Accept: "application/json" },
     });
     if (!response.ok) return [];
@@ -996,7 +1010,11 @@ async function fetchSymbolMatch(symbol) {
   const normalized = normalizeText(symbol).toUpperCase();
   if (!normalized) return null;
   if (symbolNameCache.has(normalized)) {
-    return { symbol: normalized, name: symbolNameCache.get(normalized) };
+    const cached = symbolNameCache.get(normalized);
+    if (cached && typeof cached === "object") {
+      return { symbol: normalized, ...cached };
+    }
+    return { symbol: normalized, name: String(cached) };
   }
   const matches = await searchSymbolMatches(normalized);
   const merged = mergeSymbolMatches(normalized, [...matches, ...searchLocalSymbolMatches(normalized)]);
@@ -1004,7 +1022,15 @@ async function fetchSymbolMatch(symbol) {
   if (!exact) return null;
   const name = normalizeText(exact.name) || normalized;
   symbolNameCache.set(normalized, name);
-  return { symbol: normalized, name };
+  return {
+    symbol: normalized,
+    name,
+    price: Number(exact.price),
+    change: Number(exact.change),
+    change_percent: Number(exact.change_percent),
+    currency: exact.currency || null,
+    market_state: exact.market_state || null,
+  };
 }
 
 async function fetchLatestPrice(symbol) {
@@ -1020,16 +1046,13 @@ async function fetchLatestPrice(symbol) {
       ? quotes.find((entry) => String(entry?.symbol || "").toUpperCase() === symbol) || quotes[0]
       : null;
     if (!quote) {
-      showToast(t("stockInvalidTicker"), { error: true });
       return null;
     }
     if (quote.error || quote.price === null || quote.price === undefined) {
-      showToast(quote.error || t("stockInvalidTicker"), { error: true });
       return null;
     }
     return Number(quote.price);
   } catch (error) {
-    showToast(t("stockFetchFailed"), { error: true });
     return null;
   }
 }
@@ -1055,6 +1078,11 @@ function mergeSymbolMatches(query, matches) {
     .map((match) => ({
       symbol: String(match?.symbol || "").toUpperCase(),
       name: normalizeText(match?.name) || String(match?.symbol || "").toUpperCase(),
+      price: Number(match?.price),
+      change: Number(match?.change),
+      change_percent: Number(match?.change_percent),
+      currency: match?.currency || null,
+      market_state: match?.market_state || null,
     }))
     .filter((match) => match.symbol)
     .sort((left, right) => {
