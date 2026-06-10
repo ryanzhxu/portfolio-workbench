@@ -3,6 +3,8 @@ from __future__ import annotations
 import asyncio
 import csv
 import json
+import re
+import subprocess
 from io import StringIO
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -15,6 +17,9 @@ from pydantic import BaseModel
 YAHOO_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
 }
+
+QUOTE_CACHE_TTL_SECONDS = 120.0
+_QUOTE_CACHE: dict[str, Quote] = {}
 
 
 class Quote(BaseModel):
@@ -47,7 +52,7 @@ async def fetch_quotes(symbols: list[str], timeout_seconds: float = 10.0) -> lis
     cleaned = sorted({s.strip().upper() for s in symbols if s.strip()})
     if not cleaned:
         return []
-    return await asyncio.gather(*[_fetch_yahoo_quote(symbol, timeout_seconds) for symbol in cleaned])
+    return await asyncio.gather(*[_fetch_quote_resilient(symbol, timeout_seconds) for symbol in cleaned])
 
 
 async def fetch_symbol_matches(query: str, limit: int = 8, timeout_seconds: float = 10.0) -> list[SymbolMatch]:
@@ -59,6 +64,27 @@ async def fetch_symbol_matches(query: str, limit: int = 8, timeout_seconds: floa
 
 async def _fetch_yahoo_quote(symbol: str, timeout_seconds: float) -> Quote:
     return await asyncio.to_thread(_fetch_yahoo_quote_sync, symbol, timeout_seconds)
+
+
+async def _fetch_quote_resilient(symbol: str, timeout_seconds: float) -> Quote:
+    cached = _QUOTE_CACHE.get(symbol)
+    if cached is not None and (datetime.now(timezone.utc) - cached.as_of).total_seconds() <= QUOTE_CACHE_TTL_SECONDS:
+        return cached
+
+    quote = await _fetch_yahoo_quote(symbol, timeout_seconds)
+    if quote.price is not None and quote.error is None:
+        _QUOTE_CACHE[symbol] = quote
+        return quote
+
+    google_quote = await asyncio.to_thread(_fetch_google_quote_sync, symbol, timeout_seconds)
+    if google_quote.price is not None and google_quote.error is None:
+        _QUOTE_CACHE[symbol] = google_quote
+        return google_quote
+
+    if cached is not None and cached.price is not None:
+        return cached.model_copy(update={"source": f"cache:{cached.source}", "error": None})
+
+    return google_quote if google_quote.error is None or google_quote.price is not None else quote
 
 
 def _fetch_yahoo_quote_sync(symbol: str, timeout_seconds: float) -> Quote:
@@ -98,11 +124,17 @@ def _fetch_yahoo_quote_sync(symbol: str, timeout_seconds: float) -> Quote:
     if stooq_fallback.error is None:
         return stooq_fallback
 
+    google_fallback = _fetch_google_quote_sync(symbol, timeout_seconds)
+    if google_fallback.price is not None and google_fallback.error is None:
+        return google_fallback
+
     error_parts = [str(chart_error)] if chart_error is not None else []
     if fallback.error:
         error_parts.append(f"quote: {fallback.error}")
     if stooq_fallback.error:
         error_parts.append(f"fallback: {stooq_fallback.error}")
+    if google_fallback.error:
+        error_parts.append(f"google: {google_fallback.error}")
     return Quote(symbol=symbol, as_of=now, error="; ".join(part for part in error_parts if part))
 
 
@@ -158,6 +190,41 @@ def _fetch_stooq_quote_sync(symbol: str, timeout_seconds: float) -> Quote:
         )
     except Exception as exc:
         return Quote(symbol=symbol, source="stooq_csv", as_of=now, error=str(exc))
+
+
+def _fetch_google_quote_sync(symbol: str, timeout_seconds: float) -> Quote:
+    now = datetime.now(timezone.utc)
+    for exchange in _google_exchange_candidates(symbol):
+        url = f"https://www.google.com/finance/quote/{symbol}:{exchange}"
+        try:
+            html = _request_text_via_curl(url, timeout_seconds)
+            price_match = re.search(r'data-last-price="([0-9.,]+)"', html)
+            currency_match = re.search(r'data-currency-code="([A-Z]+)"', html)
+            if not price_match:
+                continue
+            price = _decimal(price_match.group(1).replace(",", ""))
+            if price is None:
+                continue
+            return Quote(
+                symbol=symbol,
+                price=price,
+                currency=currency_match.group(1) if currency_match else "USD",
+                source="google_finance",
+                as_of=now,
+            )
+        except Exception:
+            continue
+    return Quote(symbol=symbol, source="google_finance", as_of=now, error="No Google Finance quote found")
+
+
+def _request_text_via_curl(url: str, timeout_seconds: float) -> str:
+    result = subprocess.run(
+        ["curl", "-sS", "--compressed", "--max-time", str(timeout_seconds), url],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return result.stdout
 
 
 def _fetch_yahoo_search_sync(query: str, limit: int, timeout_seconds: float) -> list[SymbolMatch]:
@@ -243,3 +310,10 @@ def _stooq_symbol(symbol: str) -> str:
     if "." in normalized:
         return normalized
     return f"{normalized}.us"
+
+
+def _google_exchange_candidates(symbol: str) -> list[str]:
+    normalized = symbol.upper()
+    if normalized.endswith(".TO") or normalized.startswith("T ") or normalized in {"XEI"}:
+        return ["TSE", "TSE:CAD", "TSEARCA", "NASDAQ", "NYSE"]
+    return ["NASDAQ", "NYSE", "NYSEARCA", "AMEX", "TSE"]

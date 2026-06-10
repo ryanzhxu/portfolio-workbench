@@ -60,6 +60,7 @@ async def overview() -> dict:
         )
     summary = portfolio_summary(rows)
     summary["daily_gain"] = daily_gain if has_daily_gain else None
+    summary["market_state"] = _infer_market_state(quotes)
 
     return {
         "summary": summary,
@@ -84,3 +85,11 @@ async def overview() -> dict:
             "tax_accounts": tax_account_views(rows),
         },
     }
+
+
+def _infer_market_state(quotes) -> str | None:
+    states = [str(quote.market_state).upper() for quote in quotes if quote.market_state]
+    for state in states:
+        if state:
+            return state
+    return None

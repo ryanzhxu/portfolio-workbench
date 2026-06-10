@@ -79,3 +79,26 @@ async def test_fetch_symbol_matches_exposes_price_fields(monkeypatch: pytest.Mon
     assert match.change_percent == Decimal("0.75")
     assert match.currency == "USD"
     assert match.market_state == "REGULAR"
+
+
+@pytest.mark.asyncio
+async def test_fetch_quotes_falls_back_to_google_finance(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fake_request_json(url: str, *, params=None, headers=None, timeout_seconds: float = 10.0):
+        raise RuntimeError("yahoo unavailable")
+
+    def fake_request_text(url: str, *, params=None, headers=None, timeout_seconds: float = 10.0):
+        if "google.com/finance/quote/AAPL:NASDAQ" in url:
+            return '<html><body data-currency-code="USD" data-last-price="290.55"></body></html>'
+        raise RuntimeError(f"unexpected url: {url}")
+
+    monkeypatch.setattr(market_data, "_request_json", fake_request_json)
+    monkeypatch.setattr(market_data, "_request_text", fake_request_text)
+    market_data._QUOTE_CACHE.clear()
+
+    quotes = await market_data.fetch_quotes(["AAPL"])
+
+    assert len(quotes) == 1
+    quote = quotes[0]
+    assert quote.symbol == "AAPL"
+    assert quote.price == Decimal("290.55")
+    assert quote.source == "google_finance"

@@ -365,7 +365,9 @@ async function loadDashboard(options = {}) {
     if (detailPanel.getCurrentSymbol()) {
       detailPanel.reload();
     }
-    setStatus(t("updated"));
+    const marketState = String(data?.summary?.market_state || "").toUpperCase();
+    const marketStateLabel = marketState && isLivePage ? ` · ${marketState}` : "";
+    setStatus(`${t("updated")}${marketStateLabel}`);
     if (options.notify) {
       showToast(t("fetchedSuccess"));
     }
