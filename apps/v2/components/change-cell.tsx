@@ -1,8 +1,9 @@
+import { memo } from "react";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { formatPercent, formatSignedCurrency } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
-export function ChangeCell({ pct, abs }: { pct: number; abs: number }) {
+function ChangeCellInner({ pct, abs }: { pct: number; abs: number }) {
   const positive = pct >= 0;
   return (
     <span
@@ -17,3 +18,5 @@ export function ChangeCell({ pct, abs }: { pct: number; abs: number }) {
     </span>
   );
 }
+
+export const ChangeCell = memo(ChangeCellInner);

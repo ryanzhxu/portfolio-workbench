@@ -1,3 +1,4 @@
+import { memo } from "react";
 import {
   Line,
   LineChart,
@@ -7,7 +8,7 @@ import {
 } from "recharts";
 import { formatCurrency } from "@/lib/format";
 
-export function SparklineCell({ points }: { points: number[] }) {
+function SparklineCellInner({ points }: { points: number[] }) {
   const data = points.map((price, index) => ({ index, price }));
   const positive = data.length > 1 ? data[data.length - 1].price >= data[0].price : true;
   const stroke = positive ? "var(--color-positive)" : "var(--color-negative)";
@@ -36,3 +37,5 @@ export function SparklineCell({ points }: { points: number[] }) {
     </div>
   );
 }
+
+export const SparklineCell = memo(SparklineCellInner);

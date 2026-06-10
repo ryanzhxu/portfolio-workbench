@@ -5,7 +5,9 @@
     "holdings": "Holdings",
     "watchlist": "Watchlist",
     "theme": "Theme",
-    "language": "Language"
+    "language": "Language",
+    "search": "Search",
+    "mobileBoard": "Compact board"
   },
   "header": {
     "portfolioValue": "Portfolio value",
@@ -21,7 +23,23 @@
     "marketCap": "Market Cap",
     "volume": "Volume",
     "sparkline": "7D Sparkline",
-    "watchlist": "Watchlist"
+    "watchlist": "Watchlist",
+    "openDetails": "Open details"
+  },
+  "search": {
+    "placeholder": "Search ticker or company",
+    "helper": "Search all public companies from the backend and add them to the board.",
+    "loading": "Searching...",
+    "noResults": "No matching symbols found.",
+    "apiUnavailable": "Search is temporarily unavailable.",
+    "alreadyWatching": "Already in watchlist",
+    "add": "Add symbol",
+    "results": "Suggestions"
+  },
+  "notice": {
+    "added": "{{ticker}} added to the watchlist.",
+    "removed": "{{ticker}} removed from the watchlist.",
+    "already": "{{ticker}} is already in the watchlist."
   },
   "drawer": {
     "currentPrice": "Current price",
@@ -44,6 +62,9 @@
     "removeWatchlist": "Remove from watchlist"
   },
   "live": {
-    "banner": "Live data · Refreshes every 30 s"
+    "banner": "Live data",
+    "marketOpen": "Market open · Refreshes every 10 s",
+    "marketClosed": "Market closed or delayed · Refreshes every 60 s",
+    "marketUnknown": "Live feed connected"
   }
 }

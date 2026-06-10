@@ -5,7 +5,9 @@
     "holdings": "持仓",
     "watchlist": "关注列表",
     "theme": "主题",
-    "language": "语言"
+    "language": "语言",
+    "search": "搜索",
+    "mobileBoard": "精简看板"
   },
   "header": {
     "portfolioValue": "组合市值",
@@ -21,7 +23,23 @@
     "marketCap": "市值",
     "volume": "成交量",
     "sparkline": "7 日走势",
-    "watchlist": "自选"
+    "watchlist": "自选",
+    "openDetails": "查看详情"
+  },
+  "search": {
+    "placeholder": "搜索代码或公司名称",
+    "helper": "从后端搜索全部上市公司，并将其加入看板。",
+    "loading": "搜索中...",
+    "noResults": "未找到匹配代码。",
+    "apiUnavailable": "搜索暂时不可用。",
+    "alreadyWatching": "已在自选中",
+    "add": "添加代码",
+    "results": "建议"
+  },
+  "notice": {
+    "added": "{{ticker}} 已加入自选。",
+    "removed": "{{ticker}} 已从自选移除。",
+    "already": "{{ticker}} 已在自选中。"
   },
   "drawer": {
     "currentPrice": "当前价格",
@@ -44,6 +62,9 @@
     "removeWatchlist": "移出自选"
   },
   "live": {
-    "banner": "实时数据 · 每 30 秒刷新"
+    "banner": "实时数据",
+    "marketOpen": "市场开盘 · 每 10 秒刷新",
+    "marketClosed": "市场休市或延迟 · 每 60 秒刷新",
+    "marketUnknown": "已连接实时数据源"
   }
 }

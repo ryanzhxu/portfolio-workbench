@@ -1,5 +1,8 @@
+import { memo } from "react";
 import { formatCurrency } from "@/lib/format";
 
-export function PriceCell({ value }: { value: number }) {
+function PriceCellInner({ value }: { value: number }) {
   return <span className="numeric tabular-nums">{formatCurrency(value)}</span>;
 }
+
+export const PriceCell = memo(PriceCellInner);
