@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -23,9 +24,21 @@ app = FastAPI(
     description="Personal finance dashboard — IBKR data layer",
 )
 
+
+def get_cors_origins(raw_origins: str | None = None) -> list[str]:
+    configured = raw_origins if raw_origins is not None else os.getenv("CORS_ORIGINS", "")
+    defaults = [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ]
+    extras = [origin.strip() for origin in configured.split(",") if origin.strip()]
+    return list(dict.fromkeys([*defaults, *extras]))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:5173"],
+    allow_origins=get_cors_origins(),
     allow_methods=["*"],
     allow_headers=["*"],
 )

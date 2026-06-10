@@ -69,6 +69,9 @@ root docs when behavior changes.
 - if you change v2 routes, copy, or layout, make sure the words `demo` and `mock` do not appear in user-facing UI copy, routes, or filenames
 - v2 local checks should include `pnpm --filter v2 typecheck` and `pnpm --filter v2 build`
 - v2 Render deployment lives in `apps/v2/render.yaml` and should preserve the `/v2` base path
+- the public backend Render blueprint lives in `packages/api/render.yaml`
+- `NEXT_PUBLIC_API_BASE_URL` must point to the public FastAPI service, not the v2 frontend URL
+- public frontend access also requires `CORS_ORIGINS` on the API service to include the deployed v2 origin
 
 ## Current Web Expectations
 

@@ -91,6 +91,28 @@ Render service:
 - `apps/v2/render.yaml`
 - base path: `/v2`
 - public route: `https://<your-render-domain>/v2`
+- set `NEXT_PUBLIC_API_BASE_URL` to the public FastAPI backend URL, for example `https://portfolio-workbench-api.onrender.com`
+
+### Public backend deployment
+
+The Python API is implemented in `packages/api/src/api/main.py` and can be deployed
+as its own Render web service with:
+
+- `packages/api/render.yaml`
+- health check: `/health`
+- start command:
+
+```bash
+uv run python -m uvicorn api.main:app --host 0.0.0.0 --port $PORT
+```
+
+For public v2 access, set:
+
+```bash
+CORS_ORIGINS=https://portfolio-workbench-v2.onrender.com
+```
+
+You can provide multiple frontend origins as a comma-separated list.
 
 Endpoints:
 - `POST /flex/ingest` — trigger background ingest

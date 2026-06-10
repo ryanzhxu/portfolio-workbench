@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: portfolio-workbench-api
+    env: python
+    rootDir: .
+    buildCommand: uv sync
+    startCommand: uv run python -m uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: CORS_ORIGINS
+        sync: false
+      - key: IBKR_FLEX_TOKEN
+        sync: false
+      - key: IBKR_FLEX_QUERY_ID
+        sync: false
+      - key: ANALYST_SERVICE_URL
+        sync: false
+      - key: AI_PROVIDER
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL
+        sync: false
+      - key: AI_BASE_URL
+        sync: false
