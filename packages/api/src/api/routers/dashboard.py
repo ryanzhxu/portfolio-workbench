@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from decimal import Decimal
 
 from fastapi import APIRouter
@@ -22,17 +23,42 @@ from shared.news import fetch_news
 from shared.suggestions import build_trade_suggestions
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 @router.get("/overview")
 async def overview() -> dict:
-    rows = get_latest_positions()
-    positions = to_portfolio_positions(rows)
+    try:
+        rows = get_latest_positions()
+        positions = to_portfolio_positions(rows)
+    except Exception as exc:  # pragma: no cover - database failure
+        logger.exception("Dashboard overview portfolio load failed: %s", exc)
+        rows = []
+        positions = []
+
     symbols = [position.symbol for position in positions]
-    quotes = await fetch_quotes(symbols)
+
+    quotes = []
+    news = []
+    suggestion_set = None
+
+    try:
+        quotes = await fetch_quotes(symbols)
+    except Exception as exc:  # pragma: no cover - upstream quote provider failure
+        logger.exception("Dashboard overview quote fetch failed: %s", exc)
+
     quote_by_symbol = {quote.symbol: quote for quote in quotes}
-    news = await fetch_news(symbols, include_macro=True, per_feed_limit=5)
-    suggestion_set = await build_trade_suggestions(positions, quotes, news)
+
+    try:
+        news = await fetch_news(symbols, include_macro=True, per_feed_limit=5)
+    except Exception as exc:  # pragma: no cover - upstream news provider failure
+        logger.exception("Dashboard overview news fetch failed: %s", exc)
+
+    try:
+        suggestion_set = await build_trade_suggestions(positions, quotes, news)
+    except Exception as exc:  # pragma: no cover - provider failure
+        logger.exception("Dashboard overview suggestion build failed: %s", exc)
+        suggestion_set = _fallback_suggestion_set()
 
     total_value = sum((abs(position.position_value) for position in positions), Decimal("0"))
     enriched_positions = []
@@ -58,15 +84,50 @@ async def overview() -> dict:
                 "quote": quote.model_dump() if quote else None,
             }
         )
-    summary = portfolio_summary(rows)
+
+    try:
+        summary = portfolio_summary(rows)
+    except Exception as exc:  # pragma: no cover - database or summary failure
+        logger.exception("Dashboard overview summary build failed: %s", exc)
+        summary = _fallback_summary()
     summary["daily_gain"] = daily_gain if has_daily_gain else None
     summary["market_state"] = _infer_market_state(quotes)
+
+    try:
+        experience = {
+            "risk_radar": risk_radar(rows),
+            "scenarios": scenario_cards(rows),
+            "alerts": portfolio_alerts(rows),
+            "memo": risk_control_memo(rows),
+            "tax_accounts": tax_account_views(rows),
+        }
+    except Exception as exc:  # pragma: no cover - portfolio diagnostics failure
+        logger.exception("Dashboard overview experience build failed: %s", exc)
+        experience = {
+            "risk_radar": {"score": 0, "level": "low", "flags": [], "top_position": None, "asset_exposure": {}, "currency_exposure": {}},
+            "scenarios": [],
+            "alerts": [],
+            "memo": "",
+            "tax_accounts": [],
+        }
+
+    try:
+        pnl = pnl_summary()
+    except Exception as exc:  # pragma: no cover - database failure
+        logger.exception("Dashboard overview pnl build failed: %s", exc)
+        pnl = {"total_realized_pnl": Decimal("0"), "total_commissions": Decimal("0"), "net_pnl": Decimal("0"), "by_symbol": {}}
+
+    try:
+        income = income_summary()
+    except Exception as exc:  # pragma: no cover - database failure
+        logger.exception("Dashboard overview income build failed: %s", exc)
+        income = {"total_dividends": Decimal("0"), "total_withholding_tax": Decimal("0"), "by_symbol": {}}
 
     return {
         "summary": summary,
         "positions": enriched_positions,
-        "pnl": pnl_summary(),
-        "income": income_summary(),
+        "pnl": pnl,
+        "income": income,
         "news": [item.model_dump() for item in news[:12]],
         "suggestions": [item.model_dump() for item in suggestion_set.suggestions[:6]],
         "suggestion_disclaimer": suggestion_set.disclaimer,
@@ -77,13 +138,7 @@ async def overview() -> dict:
             "macro_themes": suggestion_set.macro_themes,
             "data_sources": suggestion_set.data_sources,
         },
-        "experience": {
-            "risk_radar": risk_radar(rows),
-            "scenarios": scenario_cards(rows),
-            "alerts": portfolio_alerts(rows),
-            "memo": risk_control_memo(rows),
-            "tax_accounts": tax_account_views(rows),
-        },
+        "experience": experience,
     }
 
 
@@ -93,3 +148,28 @@ def _infer_market_state(quotes) -> str | None:
         if state:
             return state
     return None
+
+
+def _fallback_summary() -> dict:
+    return {
+        "report_date": None,
+        "position_count": 0,
+        "lot_count": 0,
+        "total_value": Decimal("0"),
+        "total_position_value": Decimal("0"),
+        "cash_balance": Decimal("0"),
+        "total_unrealized_pnl": Decimal("0"),
+        "total_realized_pnl": Decimal("0"),
+    }
+
+
+def _fallback_suggestion_set():
+    from shared.suggestions import SuggestionSet
+
+    return SuggestionSet(
+        disclaimer="Suggestions are informational portfolio review prompts, not financial advice or automated trading instructions.",
+        suggestions=[],
+        research_summary="Backend data sources were unavailable; showing a safe empty research state.",
+        macro_themes=[],
+        data_sources=[],
+    )
