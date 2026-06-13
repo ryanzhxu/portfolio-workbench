@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import logging
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Generator
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import create_engine, event
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session, sessionmaker
 
 from .models import (
@@ -36,6 +38,7 @@ class DBConfig(BaseSettings):
 def build_engine(url: str | None = None):
     cfg = DBConfig()
     db_url = url or cfg.url
+    _ensure_sqlite_parent_directory(db_url)
     engine = create_engine(db_url, echo=False)
 
     # WAL mode for SQLite — better concurrent reads
@@ -47,6 +50,21 @@ def build_engine(url: str | None = None):
 
     Base.metadata.create_all(engine)
     return engine
+
+
+def _ensure_sqlite_parent_directory(db_url: str) -> None:
+    url = make_url(db_url)
+    if url.get_backend_name() != "sqlite":
+        return
+
+    database = url.database
+    if not database or database == ":memory:":
+        return
+
+    path = Path(database).expanduser()
+    if not path.is_absolute():
+        path = Path.cwd() / path
+    path.parent.mkdir(parents=True, exist_ok=True)
 
 
 _engine = None

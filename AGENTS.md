@@ -72,6 +72,7 @@ root docs when behavior changes.
 - the public backend Render blueprint lives in `packages/api/render.yaml`
 - `NEXT_PUBLIC_API_BASE_URL` must point to the public FastAPI service, not the v2 frontend URL
 - public frontend access also requires `CORS_ORIGINS` on the API service to include the deployed v2 origin
+- the API can auto-bootstrap Flex data on startup when `AUTO_INGEST_ON_STARTUP=true` and IBKR Flex credentials are present
 
 ## Current Web Expectations
 

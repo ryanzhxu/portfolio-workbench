@@ -9,6 +9,8 @@ services:
     envVars:
       - key: CORS_ORIGINS
         sync: false
+      - key: AUTO_INGEST_ON_STARTUP
+        value: true
       - key: IBKR_FLEX_TOKEN
         sync: false
       - key: IBKR_FLEX_QUERY_ID

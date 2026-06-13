@@ -129,7 +129,7 @@ export function DashboardPage({ mode }: { mode: DashboardMode }) {
   }, []);
 
   const refreshLiveSnapshot = useCallback(async () => {
-    const next = await fetchLiveSnapshot(apiBaseUrl, supplementalTickers);
+    const next = await fetchLiveSnapshot(apiBaseUrl, supplementalTickers, previousRows.current);
     setMarketState(next.marketState);
     updateSnapshot(next);
     return next;

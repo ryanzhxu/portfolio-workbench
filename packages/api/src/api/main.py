@@ -1,3 +1,5 @@
+import asyncio
+import logging
 import os
 from pathlib import Path
 
@@ -23,6 +25,7 @@ app = FastAPI(
     version="0.1.0",
     description="Personal finance dashboard — IBKR data layer",
 )
+logger = logging.getLogger(__name__)
 
 
 def get_cors_origins(raw_origins: str | None = None) -> list[str]:
@@ -52,6 +55,32 @@ app.include_router(news.router, prefix="/news", tags=["news"])
 app.include_router(suggestions.router, prefix="/suggestions", tags=["suggestions"])
 app.include_router(dashboard.router, prefix="/dashboard", tags=["dashboard"])
 app.include_router(regtech.router, prefix="/regtech", tags=["regtech"])
+
+
+@app.on_event("startup")
+async def bootstrap_live_data() -> None:
+    if os.getenv("AUTO_INGEST_ON_STARTUP", "false").lower() not in {"1", "true", "yes", "on"}:
+        return
+
+    from api.routers.flex import run_ingest_once
+    from api.services.portfolio import get_latest_positions
+
+    try:
+        if get_latest_positions():
+            logger.info("Skipping Flex bootstrap; existing positions already present.")
+            return
+    except Exception:
+        logger.exception("Unable to inspect stored positions before bootstrap")
+
+    async def _run_bootstrap() -> None:
+        try:
+            logger.info("Bootstrapping Flex data on startup.")
+            counts = await run_ingest_once()
+            logger.info("Bootstrap ingest complete: %s", counts)
+        except Exception:
+            logger.exception("Startup Flex bootstrap failed")
+
+    asyncio.create_task(_run_bootstrap())
 
 
 @app.get("/health")

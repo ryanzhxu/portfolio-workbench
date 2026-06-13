@@ -114,6 +114,14 @@ CORS_ORIGINS=https://portfolio-workbench-v2.onrender.com
 
 You can provide multiple frontend origins as a comma-separated list.
 
+If you want the API to populate its SQLite store automatically on Render startup, set:
+
+```bash
+AUTO_INGEST_ON_STARTUP=true
+```
+
+That bootstrap only works when valid IBKR Flex credentials are available.
+
 Endpoints:
 - `POST /flex/ingest` — trigger background ingest
 - `GET  /flex/status` — poll ingest run status

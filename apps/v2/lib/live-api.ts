@@ -74,23 +74,31 @@ export function resolveApiBaseUrl() {
   return DEFAULT_API_BASE;
 }
 
-export async function fetchLiveSnapshot(baseUrl: string, supplementalTickers: string[] = []): Promise<LivePortfolioSnapshot> {
+export async function fetchLiveSnapshot(
+  baseUrl: string,
+  supplementalTickers: string[] = [],
+  fallbackRows: PortfolioRow[] = [],
+): Promise<LivePortfolioSnapshot> {
   const payload = await requestJson<OverviewResponse>(baseUrl, "/dashboard/overview");
   const baseRows = buildRowsFromOverview(payload.positions ?? []);
-  const supplementalRows = await fetchSupplementalRows(baseUrl, supplementalTickers, baseRows);
-  const rows = mergeRows(baseRows, supplementalRows);
+  const sourceRows = baseRows.length > 0 ? baseRows : fallbackRows;
+  const quoteRefresh = sourceRows.length > 0 ? await refreshRowsFromQuotes(baseUrl, sourceRows) : { rows: [], marketState: null };
+  const liveRows = quoteRefresh.rows;
+  const supplementalRows = await fetchSupplementalRows(baseUrl, supplementalTickers, liveRows);
+  const rows = mergeRows(liveRows, supplementalRows);
   const fallbackSnapshot = snapshotFromRows(rows);
+  const hasOverviewData = baseRows.length > 0;
   return {
     rows,
-    totalValue: asNumber(payload.summary?.total_value, fallbackSnapshot.totalValue),
-    positionValue: asNumber(payload.summary?.total_position_value, fallbackSnapshot.positionValue),
-    dailyPnl: asNullableNumber(payload.summary?.daily_gain) ?? fallbackSnapshot.dailyPnl,
-    cashBalance: asNumber(payload.summary?.cash_balance, fallbackSnapshot.cashBalance),
+    totalValue: hasOverviewData ? asNumber(payload.summary?.total_value, fallbackSnapshot.totalValue) : fallbackSnapshot.totalValue,
+    positionValue: hasOverviewData ? asNumber(payload.summary?.total_position_value, fallbackSnapshot.positionValue) : fallbackSnapshot.positionValue,
+    dailyPnl: hasOverviewData ? (asNullableNumber(payload.summary?.daily_gain) ?? fallbackSnapshot.dailyPnl) : fallbackSnapshot.dailyPnl,
+    cashBalance: hasOverviewData ? asNumber(payload.summary?.cash_balance, fallbackSnapshot.cashBalance) : fallbackSnapshot.cashBalance,
     updatedAt: new Date().toISOString(),
     marketState:
       normalizeText(payload.summary?.market_state) ||
       inferMarketStateFromPositions(payload.positions ?? []) ||
-      inferMarketState(supplementalRows),
+      quoteRefresh.marketState,
   };
 }
 
@@ -190,6 +198,54 @@ async function fetchSupplementalRows(baseUrl: string, supplementalTickers: strin
   return rows.filter((row): row is PortfolioRow => Boolean(row));
 }
 
+async function refreshRowsFromQuotes(baseUrl: string, rows: PortfolioRow[]) {
+  if (!rows.length) {
+    return { rows: [], marketState: null };
+  }
+
+  const tickers = rows.map((row) => row.ticker).join(",");
+  const quotes = await requestJson<QuoteResponse>(
+    baseUrl,
+    `/market/quotes?symbols=${encodeURIComponent(tickers)}`,
+  ).catch(() => []);
+  const quoteBySymbol = new Map(
+    quotes
+      .map((entry) => [normalizeText(entry.symbol)?.toUpperCase() || "", entry] as const)
+      .filter(([symbol]) => symbol.length > 0),
+  );
+
+  return {
+    rows: rows.map((row) => {
+      const quote = quoteBySymbol.get(row.ticker);
+      const price = asNullableNumber(quote?.price);
+      if (price === null) {
+        return row;
+      }
+      const nextPrice = round(price);
+      const nextChangePct = asNullableNumber(quote?.change_percent) ?? row.changePct;
+      const nextChangeAbs = asNullableNumber(quote?.change) ?? row.changeAbs;
+      const stats = buildUniverseStats(row.ticker, nextPrice);
+      return {
+        ...row,
+        price: nextPrice,
+        changePct: round(nextChangePct),
+        changeAbs: round(nextChangeAbs),
+        marketCap: stats.marketCap,
+        volume: stats.volume,
+        sparkline:
+          row.sparkline.length > 0
+            ? [...row.sparkline.slice(1), nextPrice]
+            : buildLiveSparkline(nextPrice, row.ticker.length),
+        peRatio: stats.peRatio,
+        high52w: stats.high52w,
+        low52w: stats.low52w,
+      } satisfies PortfolioRow;
+    }),
+    marketState:
+      normalizeText(quotes.find((entry) => normalizeText(entry.market_state))?.market_state) || null,
+  };
+}
+
 function buildRowsFromOverview(positions: NonNullable<OverviewResponse["positions"]>) {
   if (!positions.length) {
     return [] as PortfolioRow[];
@@ -278,10 +334,6 @@ function mergeRows(baseRows: PortfolioRow[], supplementalRows: PortfolioRow[]) {
     merged.set(row.ticker, row);
   }
   return [...merged.values()];
-}
-
-function inferMarketState(rows: PortfolioRow[]) {
-  return rows.length ? null : null;
 }
 
 function inferMarketStateFromPositions(positions: NonNullable<OverviewResponse["positions"]>) {

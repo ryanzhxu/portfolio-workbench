@@ -57,13 +57,7 @@ async def ingest_status() -> RunSummary:
 
 async def _run_ingest() -> None:
     try:
-        config = FlexConfig()
-        async with FlexClient(config) as client:
-            xml = await client.fetch_statement()
-
-        counts = _empty_counts()
-        for statement in parse_flex_xml_statements(xml):
-            _merge_counts(counts, upsert_statement(statement))
+        counts = await run_ingest_once()
 
         _last_run["status"] = "success"
         _last_run["completed_at"] = datetime.now(LOCAL_TZ).isoformat()
@@ -78,6 +72,17 @@ async def _run_ingest() -> None:
         logger.exception("Unexpected ingest error")
         _last_run["status"] = "error"
         _last_run["error"] = str(exc)
+
+
+async def run_ingest_once() -> dict[str, int]:
+    config = FlexConfig()
+    async with FlexClient(config) as client:
+        xml = await client.fetch_statement()
+
+    counts = _empty_counts()
+    for statement in parse_flex_xml_statements(xml):
+        _merge_counts(counts, upsert_statement(statement))
+    return counts
 
 
 def _empty_counts() -> dict[str, int]:
